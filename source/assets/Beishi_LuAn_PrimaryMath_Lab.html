@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>皖西数境 · 北师大版（安徽六安）小学数学六年应用题与小升初动画仿真平台</title>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --surface: #ffffff;
+    --surface-soft: #eef5f3;
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-light: #ccfbf1;
+    --accent: #d97706;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --text: #1e293b;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --shadow: 0 4px 16px rgba(15, 118, 110, 0.08);
+    --radius: 14px;
+    --base-size: 15px;
+  }
+  body.projector-mode {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-soft: #273549;
+    --primary: #2dd4bf;
+    --primary-dark: #5eead4;
+    --primary-light: #134e4a;
+    --accent: #fbbf24;
+    --accent-soft: #451a03;
+    --danger: #f87171;
+    --danger-soft: #450a0a;
+    --success: #4ade80;
+    --success-soft: #052e16;
+    --text: #f8fafc;
+    --text-muted: #cbd5e1;
+    --border: #475569;
+    --base-size: 17.5px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--base-size);
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: background 0.25s, color 0.25s;
+  }
+  a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  button, select, input {
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+  .top-header {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 65%, #134e4a 100%);
+    color: #ffffff;
+    padding: 14px 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.14);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.16);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .brand-sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+  }
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tool-pill {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .tool-pill:hover, .tool-pill.active {
+    background: #fbbf24;
+    color: #1e293b;
+    border-color: #fbbf24;
+  }
+  .nav-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+  }
+  .nav-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-tab:hover {
+    background: var(--surface-soft);
+    color: var(--primary);
+  }
+  .nav-tab.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  body.projector-mode .nav-tab.active {
+    color: #0f172a;
+  }
+  .main-wrap {
+    max-width: 1360px;
+    margin: 18px auto 48px;
+    padding: 0 16px;
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 270px 1fr 330px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .sim-layout { grid-template-columns: 1fr; }
+  }
+  .engine-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: all 0.18s;
+    display: block;
+  }
+  .engine-btn:hover {
+    border-color: var(--primary);
+    background: var(--surface-soft);
+  }
+  .engine-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    font-weight: 700;
+  }
+  .engine-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .canvas-stage {
+    width: 100%;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  #simCanvas {
+    width: 100%;
+    height: 460px;
+    display: block;
+  }
+  .playback-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface-soft);
+    border-radius: 10px;
+  }
+  .btn {
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  body.projector-mode .btn-primary { color: #0f172a; }
+  .btn-primary:hover { opacity: 0.92; color: #fff; }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { opacity: 0.92; color: #fff; }
+  .submode-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .submode-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .submode-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  body.projector-mode .submode-chip.active { color: #0f172a; }
+  .slider-group {
+    margin-bottom: 12px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .formula-callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  .step-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .step-pill {
+    font-size: 0.8rem;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .step-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-right: 5px;
+  }
+  .badge-teal { background: var(--primary-light); color: var(--primary-dark); }
+  body.projector-mode .badge-teal { color: #5eead4; }
+  .badge-amber { background: var(--accent-soft); color: var(--accent); }
+  .badge-red { background: var(--danger-soft); color: var(--danger); }
+  .badge-green { background: var(--success-soft); color: var(--success); }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .q-card {
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    background: var(--surface);
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .q-card:hover { border-color: var(--primary); }
+  .q-stem {
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin: 10px 0;
+  }
+  .hint-box, .sol-box {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+  .pitfall-box {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .ans-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .ans-input {
+    width: 150px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .quiz-option:hover { border-color: var(--primary); background: var(--surface-soft); }
+  .quiz-option.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+  .quiz-option.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+  .tray-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 5px 10px;
+    border-radius: 8px;
+    margin: 4px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  body.projector-mode .tray-item { color: #ccfbf1; }
+  .toast-msg {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #0f766e;
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    z-index: 999;
+    display: none;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand-box">
+      <div class="brand-badge">🌲</div>
+      <div>
+        <div class="brand-title">皖西数境 · 北师大版（安徽六安）小学数学应用题与小升初仿真平台</div>
+        <div class="brand-sub">面向无教具理论课堂 · 1—6年级螺旋建模 · 四阶具象动画破除应用题“想象盲区”</div>
+      </div>
+    </div>
+    <div class="header-tools">
+      <button id="btnProjector" class="tool-pill" type="button">🖥️ 教室大屏护眼模式</button>
+      <button id="btnSound" class="tool-pill active" type="button">🔊 课堂音效：开</button>
+      <span id="progressStat" class="tool-pill" style="cursor:default;">🏆 已通关真题：0 / 18</span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="sim" type="button">🔬 动态仿真剧场（6大引擎）</button>
+    <button class="nav-tab" data-tab="curriculum" type="button">🗺️ 北师大六年教材图谱与六安考情</button>
+    <button class="nav-tab" data-tab="bank" type="button">📚 六安小升初与母题精讲库（18题）</button>
+    <button class="nav-tab" data-tab="training" type="button">🎯 想象力三步闯关营</button>
+    <button class="nav-tab" data-tab="teacher" type="button">👩‍🏫 教师教学方案与离线导出工坊</button>
+  </div>
+</nav>
+
+<main class="main-wrap">
+  <!-- TAB 1: SIMULATION LAB -->
+  <section id="view-sim" class="view-panel active">
+    <div class="sim-layout">
+      <div class="card">
+        <h3 style="margin-bottom:10px;font-size:1.02rem;">🧭 选择北师大版应用题仿真器</h3>
+        <div id="engineList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h2 id="simTitle" style="font-size:1.15rem;">量率对应与百分数生活沙盘</h2>
+          <span id="simUnitBadge" class="badge badge-teal">北师大版：五下分数乘除 / 六上百分数的应用</span>
+        </div>
+        <div id="submodeContainer" class="submode-row"></div>
+
+        <div class="canvas-stage">
+          <canvas id="simCanvas" width="820" height="460"></canvas>
+        </div>
+
+        <div class="playback-bar">
+          <button id="btnPlayPause" class="btn btn-primary" type="button">⏸ 暂停动画</button>
+          <button id="btnResetSim" class="btn" type="button">↺ 重置进度</button>
+          <button id="btnSpeed" class="btn" type="button">⏩ 倍速：1.0x</button>
+          <div style="flex:1;min-width:160px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:0.82rem;font-weight:700;white-space:nowrap;">演化进度</span>
+            <input id="simProgressSlider" type="range" min="0" max="100" value="65">
+            <span id="simProgressLabel" style="font-size:0.82rem;width:40px;">65%</span>
+          </div>
+        </div>
+
+        <div class="step-pills" id="keyframePills">
+          <button class="step-pill" data-kf="15" type="button">① 读题立意(15%)</button>
+          <button class="step-pill" data-kf="45" type="button">② 动态演化(45%)</button>
+          <button class="step-pill" data-kf="75" type="button">③ 线段/截面成型(75%)</button>
+          <button class="step-pill active" data-kf="100" type="button">④ 数量关系收口(100%)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;font-size:1.02rem;">🎛️ 条件变式滑块（边调边看变化）</h3>
+        <div id="paramSliders"></div>
+        <div id="liveReadout" class="formula-callout"></div>
+        <div style="margin-top:12px;">
+          <h4 style="font-size:0.9rem;margin-bottom:6px;">🔗 一键灌入同型真题案例：</h4>
+          <div id="linkedQuestionsBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CURRICULUM & LU'AN EXAM TRENDS -->
+  <section id="view-curriculum" class="view-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:1.2rem;">🗺️ 北师大版（安徽省六安市）1—6年级数学应用题螺旋进阶全景图</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:4px;">
+            教材依据：<a href="https://www.luan.gov.cn/content/article/10555265" target="_blank" rel="noopener noreferrer">六安市人民政府官方教材公示（北京师范大学出版社课本 + 安徽大学出版社《同步学练测》）</a> · 完整12册章节核实自 <a href="https://www.renjiaoshe.com/beishidashuxue/" target="_blank" rel="noopener noreferrer">北师大版小学数学目录</a>
+          </p>
+        </div>
+        <div id="gradeFilterBar" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="submode-chip active" data-gf="all" type="button">全部1—6年级</button>
+          <button class="submode-chip" data-gf="low" type="button">一至二年级（具象实物期）</button>
+          <button class="submode-chip" data-gf="mid" type="button">三至四年级（线段与方程启蒙）</button>
+          <button class="submode-chip" data-gf="high" type="button">五至六年级（小升初核心综合）</button>
+        </div>
+      </div>
+      <div id="curriculumGrid" class="grid-3"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1.15rem;margin-bottom:10px;">📊 安徽省六安市（金安/裕安/霍邱/舒城/皋城中学等）小升初应用题考情命题动向</h2>
+      <div class="grid-2">
+        <div class="hint-box">
+          <span class="badge badge-teal">命题动向一：量率对应与生活百分数综合</span>
+          <p style="margin-top:6px;font-size:0.92rem;">
+            北师大版六上《分数混合运算》与《百分数的应用》占六安市各县区毕业卷应用题分值的 <strong>30%～35%</strong>。常结合皖西农业增产（成数）、家庭消费恩格尔系数、银行储蓄利率、商场分段折扣（如“买五送一 vs 满减八折”）命题，重点考查学生区分<strong>“带单位的具体量（如 56 吨）”与“不带单位的分率（如 2/5、25%）”</strong>。
+          </p>
+        </div>
+        <div class="hint-box">
+          <span class="badge badge-amber">命题动向二：空间旋转、切拼增减面与等积排水</span>
+          <p style="margin-top:6px;font-size:0.92rem;">
+            北师大版五下《有趣的测量》与六下《圆柱与圆锥（面的旋转）》是缺乏教具班级最易丢分的模块。高频考查：<strong>① 平面图形绕边旋转成圆柱/圆锥；② 圆柱横截一段只减少侧面积、锯成 N 段增加 2(N-1) 个底面积；③ 圆锥沙堆铺路等积变形与鱼缸假山排水法</strong>。
+          </p>
+        </div>
+        <div class="hint-box">
+          <span class="badge badge-green">命题动向三：“看图找关系”动态折线与中点偏离行程</span>
+          <p style="margin-top:6px;font-size:0.92rem;">
+            北师大版六上《数学好玩·看图找关系》独具特色，常考从家散步到报亭停留再返回的 <strong>时间—距离折线图读取</strong>；小升初选拔卷则常考<strong>“离中点 15 千米处相遇（暗藏路程差 = 2×15 千米）”</strong>与<strong>工程中途请假合作问题</strong>。
+          </p>
+        </div>
+        <div class="hint-box">
+          <span class="badge badge-red">命题动向四：比与比例尺中的“折半/除以4”隐蔽陷阱</span>
+          <p style="margin-top:6px;font-size:0.92rem;">
+            已知长方形周长与长宽比求面积（必须先将周长 <code>÷2</code>）、已知长方体棱长总和与长宽高之比求体积（必须先将棱长总和 <code>÷4</code>），以及方格纸按 <code>2:1</code> 放大图形后面积比变为 <code>4:1</code>，是六安毕业统考几乎年年必现的经典易错题。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QUESTION BANK -->
+  <section id="view-bank" class="view-panel">
+    <div class="card">
+      <h2 style="font-size:1.18rem;margin-bottom:8px;">📚 六安小升初历年真题与北师大版教材母题精讲库（18道核实题源）</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
+        每道题均标注核实出处链接，严格在<strong>小学数学课标范围内提供“数形算术法 + 小学简易方程/比例法”双解</strong>，点击<strong>“🎬 送入动画仿真”</strong>即可把题目数据直接变成动态图形！
+      </p>
+      <div class="filter-bar">
+        <input id="qSearchInput" class="search-input" type="text" placeholder="🔍 输入多关键词检索（支持拼音输入法，如：圆柱 表面积 / 化肥 百分数 / 报亭 / 请假）...">
+        <select id="qCatSelect" class="btn">
+          <option value="all">全部题型模块（18）</option>
+          <option value="bsd_fraction_percent">量率对应与百分数应用</option>
+          <option value="bsd_motion_meet">行程相遇与看图找关系</option>
+          <option value="bsd_cylinder_cone">圆柱圆锥切拼与排水法</option>
+          <option value="bsd_ratio_scale">比、比例尺与按比例分配</option>
+          <option value="bsd_work_coop">工程合作与请假调配</option>
+          <option value="bsd_circle_garden">圆的喷灌阴影与圆环</option>
+        </select>
+        <select id="qDiffSelect" class="btn">
+          <option value="all">全部难度</option>
+          <option value="基础母题">基础母题</option>
+          <option value="毕业统考">毕业统考</option>
+          <option value="名校压轴">名校压轴</option>
+        </select>
+        <button id="btnOnlyStar" class="btn" type="button">⭐ 只看易错收藏 (0)</button>
+      </div>
+      <div id="qFallbackBanner" style="display:none;margin-bottom:12px;" class="formula-callout"></div>
+      <div id="questionListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: IMAGINATION TRAINING -->
+  <section id="view-training" class="view-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="font-size:1.18rem;">🎯 应用题“想象力破壁”三步闯关训练营</h2>
+          <p style="font-size:0.9rem;color:var(--text-muted);">专治“一读文字题就发懵、乱凑数字加减乘除”：先选脑海画面 → 再抓关键不变量 → 最后精准列式计算！</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span id="drillScoreBadge" class="badge badge-amber" style="font-size:0.92rem;padding:6px 12px;">🌟 闯关积分：0 分 · 连对 0 题</span>
+          <button id="btnNextDrill" class="btn btn-primary" type="button">🔄 切换下一关挑战</button>
+        </div>
+      </div>
+      <div id="drillStageContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: TEACHER SCHEME & OFFLINE EXPORTER -->
+  <section id="view-teacher" class="view-panel">
+    <div class="card">
+      <h2 style="font-size:1.18rem;margin-bottom:10px;">👩‍🏫 条件受限课堂“无教具·四阶具象破壁”教学实施方案（北师大六安专版）</h2>
+      <div class="grid-2">
+        <div class="hint-box">
+          <h4 style="color:var(--primary);margin-bottom:6px;">一、痛点诊断：为什么光讲理论孩子不会解应用题？</h4>
+          <p style="font-size:0.9rem;">
+            小学中高年级处于皮亚杰具体运算向形式运算过渡期。当课堂缺乏圆锥量杯、行程沙盘、天平量筒等实物教具时，孩子面对“横截圆柱减少表面积”、“离中点15km相遇”、“先涨10%再降10%”等文字，脑海中无法构建动态过程，只能机械背套公式，题目稍作变式便全盘皆输。
+          </p>
+        </div>
+        <div class="hint-box">
+          <h4 style="color:var(--primary);margin-bottom:6px;">二、40分钟课堂微格落地流程（仅需一台普通电脑/投影或离线导出页）</h4>
+          <p style="font-size:0.9rem;">
+            <strong>① 闭眼听题想画面（3分钟）</strong>：老师读题，让学生先用手比划车怎么走、刀怎么切；<br>
+            <strong>② 慢放仿真破盲区（8分钟）</strong>：点击平台<code>0.5x慢放</code>与<code>分步定格</code>，观察实物如何变成线段图；<br>
+            <strong>③ 滑块变式追问（10分钟）</strong>：拖动滑块改变条件（如“如果再多切一刀增加几个面？”），归纳母题通法；<br>
+            <strong>④ 双轨对比与闯关（19分钟）</strong>：对比算术画图法与小学方程法，当堂完成3步闯关。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">📦 离线微课包一键导出工坊（4种自由组合模式 · 零网络依赖单HTML文件）</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
+        可将任意指定的动画仿真器与真题打包导出为独立轻量化 <code>.html</code> 离线学案，方便拷贝至U盘发给班级电脑或学生平板课后自主探究。
+      </p>
+
+      <div class="submode-row" id="exportModeTabs">
+        <button class="submode-chip active" data-emode="single_sim" type="button">🔬 1. 单个仿真独立导出</button>
+        <button class="submode-chip" data-emode="sim_multi_q" type="button">🎯 2. 单个仿真 + 多道指定习题</button>
+        <button class="submode-chip" data-emode="single_q" type="button">📝 3. 单道真题精讲(+配仿真)</button>
+        <button class="submode-chip" data-emode="topic_pack" type="button">📚 4. 整套题型专题整合包</button>
+      </div>
+
+      <div id="exporterBody" class="hint-box"></div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button id="btnRunExport" class="btn btn-accent" type="button">📥 立即生成并下载离线 HTML 教学包</button>
+        <span id="exportStatusText" style="font-size:0.86rem;color:var(--text-muted);">已就绪：导出的文件完全自包含，断网亦可流畅运行动画与判分。</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+(function() {
+  // ==================== AUDIO HELPER ====================
+  let audioCtx = null;
+  let soundEnabled = true;
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (type === 'ok') {
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } else if (type === 'err') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.setValueAtTime(180, now + 0.12);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else {
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  // ==================== SAFE STORAGE ====================
+  const STORE_KEY = 'bsd_luan_math_v1';
+  let userStore = { solved: {}, starred: {}, drillScore: 0, drillStreak: 0 };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) userStore = Object.assign(userStore, JSON.parse(raw));
+  } catch (e) {}
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(userStore)); } catch (e) {}
+    updateHeaderStats();
+  }
+  function updateHeaderStats() {
+    const solvedCount = Object.keys(userStore.solved).filter(k => userStore.solved[k]).length;
+    document.getElementById('progressStat').textContent = '🏆 已通关真题：' + solvedCount + ' / 18';
+    const starCount = Object.keys(userStore.starred).filter(k => userStore.starred[k]).length;
+    const starBtn = document.getElementById('btnOnlyStar');
+    if (starBtn) starBtn.textContent = '⭐ 只看易错收藏 (' + starCount + ')';
+  }
+
+  // ==================== ENGINE DEFINITIONS ====================
+  const ENGINES = [
+    {
+      id: 'bsd_fraction_percent',
+      name: '① 量率对应与百分数沙盘',
+      unit: '北师大版：五下分数乘除 / 六上分数混合运算·百分数的应用',
+      tag: '六安统考占分王',
+      submodes: [
+        { id: 'consume', label: '仓库/水缸分段消耗（量率对应）' },
+        { id: 'discount', label: '商场折扣与储蓄利率获利' },
+        { id: 'updown', label: '先涨后降双单位“1”对比' }
+      ],
+      params: { total: 160, r1: 40, r2: 25, price: 540, disc: 80, profit: 20, chgA: 10, chgB: 15 }
+    },
+    {
+      id: 'bsd_motion_meet',
+      name: '② 行程相遇·中点偏离与折线图',
+      unit: '北师大版：四上路程速度 / 五下相遇问题 / 六上看图找关系',
+      tag: '动态过程可视化',
+      submodes: [
+        { id: 'midpoint', label: '相向相遇与“离中点d千米”' },
+        { id: 'graph', label: '北师大特色：散步报亭停留(s-t图)' },
+        { id: 'chase', label: '同向出发追及沙盘' }
+      ],
+      params: { vA: 70, vB: 40, meetT: 1, walkD: 800, tGo: 10, tStay: 10, tBack: 15, leadDist: 60 }
+    },
+    {
+      id: 'bsd_cylinder_cone',
+      name: '③ 圆柱圆锥旋转·横截锯段与排水',
+      unit: '北师大版：五下有趣的测量 / 六下第一单元圆柱与圆锥',
+      tag: '3D空间想象破壁',
+      submodes: [
+        { id: 'cut_compare', label: '易错对比：横截少侧面 vs 锯段多底面' },
+        { id: 'submerge', label: '排水法测假山体积 & 圆锥3次倒水' },
+        { id: 'rotate3d', label: '面的旋转：长方形/直角三角形绕轴转' }
+      ],
+      params: { r: 4, h: 20, segments: 4, cutLen: 2, tankR: 20, dropH: 5 }
+    },
+    {
+      id: 'bsd_ratio_scale',
+      name: '④ 比的应用·周长棱长陷阱与放缩',
+      unit: '北师大版：六上比的认识 / 六下比例尺·图形的放大和缩小',
+      tag: '隐蔽除以2/除以4',
+      submodes: [
+        { id: 'cuboid_edge', label: '长方体棱长和÷4 & 长方形周长÷2' },
+        { id: 'diff_ratio', label: '按比分配（已知差量或总量求各量）' },
+        { id: 'scale_grid', label: '方格纸按 k:1 放大图形（面积比 k²）' }
+      ],
+      params: { edgeSum: 144, ra: 4, rb: 3, rc: 2, diffBooks: 28, scaleK: 2 }
+    },
+    {
+      id: 'bsd_work_coop',
+      name: '⑤ 工程合作·中途请假与效率条',
+      unit: '北师大版：六上分数混合运算（工程问题专项）',
+      tag: '单位1进度槽',
+      submodes: [
+        { id: 'leave', label: '合作中途请假（甲请假乙独做顶班）' },
+        { id: 'partial', label: '师徒合作完成指定百分比(80%)' }
+      ],
+      params: { daysA: 18, daysB: 15, leaveA: 4, targetPct: 100 }
+    },
+    {
+      id: 'bsd_circle_garden',
+      name: '⑥ 圆的喷灌四角·圆环与钟面弧长',
+      unit: '北师大版：六上第一单元《圆》生活应用',
+      tag: '几何割补动态扫掠',
+      submodes: [
+        { id: 'sprinkler', label: '正方形菜地自动旋转喷灌（求四角人工面积）' },
+        { id: 'ring', label: '圆形花坛外修环形水泥路' },
+        { id: 'clock', label: '挂钟分针尖端走过弧长与扫过扇形' }
+      ],
+      params: { side: 20, ringD: 10, roadW: 2, handLen: 20, mins: 45 }
+    }
+  ];
+
+  // ==================== 12-VOLUME CURRICULUM DATA ====================
+  const CURRICULUM_DATA = [
+    { grade: '一年级上下册', level: 'low', units: '加与减（背土豆/跳伞表演/回收废品）、生活中的数、认识图形、有趣的图形', model: '实物点数与“谁比谁多/少几”一一对应图', linkTip: '为高年级“相差关系”线段图打下具象比多少基础' },
+    { grade: '二年级上下册', level: 'low', units: '购物（元角分）、数一数与乘法、分一分与除法（分苹果/租船）、测量、时分秒', model: '平均分圈一圈模型 + 有余数除法“进一法/去尾法”（租船）', linkTip: '直接衔接小升初分段计费与租船最省钱方案优化' },
+    { grade: '三年级上下册', level: 'mid', units: '混合运算（小熊购物/过河）、加与减（里程表一·二）、周长、面积、买新书/讲故事、认识分数', model: '北师大标志性“火车里程表线段图” + 乘除两步归一归总条形图', linkTip: '三年级《里程表》是北师大版学生首次把弯曲路线拉直成线段图的关键转折点' },
+    { grade: '四年级上下册', level: 'mid', units: '运算律、路程时间与速度、生活中的负数、小数乘加减、认识方程（等量关系/猜数游戏）、优化、平均数', model: '速度×时间=路程三量关系 + 天平等量关系式列简易方程', linkTip: '建立代数方程思维，为五六年级复杂相遇与分数逆向题提供第二通法' },
+    { grade: '五年级上下册', level: 'high', units: '小数除法、多边形与组合图形面积、分数的意义、尝试与猜测（鸡兔同笼）、长方体（展开折叠/有趣的测量/包装的学问）、分数乘除、用方程解决问题（邮票的张数/相遇问题）', model: '阿基米德排水测体积模型 + 相遇线段图 + 鸡兔列表假设 + 表面积重叠减少面', linkTip: '小升初立体几何与行程应用题的直接母体册次' },
+    { grade: '六年级上册', level: 'high', units: '圆（喷灌/圆环）、分数混合运算、观察物体、百分数（合格率/这月我当家）、扇形统计图、比的认识（比的应用）、数学好玩（看图找关系/比赛场次）、百分数的应用', model: '单位“1”量率对应双线图 + 恩格尔系数/储蓄折扣模型 + s-t动态关系折线图', linkTip: '六安各区期末与毕业考分值占比最高册次（约占全卷应用题45%）' },
+    { grade: '六年级下册', level: 'high', units: '圆柱与圆锥（面的旋转/表面积/体积）、比例（比例尺/图形的放大和缩小）、图形的运动、正比例与反比例（画一画）、总复习（解决问题的策略）', model: '2D旋转成3D扫掠模型 + 等底等高圆柱圆锥 3:1 容积模型 + 正反比例不变量判别', linkTip: '六安小升初压轴综合题核心来源，重点突破空间想象与比例转化' }
+  ];
+
+  // ==================== 18 VERIFIED QUESTIONS ====================
+  const QUESTIONS = [
+    {
+      id: 'BSD-Q01',
+      title: '2024北师大版六年级上册期末冲刺真卷 · 解决问题第3题',
+      cat: 'bsd_fraction_percent',
+      diff: '毕业统考',
+      sourceTitle: '2024年北师大版六年级数学上册期末考试冲刺试卷（城市学校网）',
+      sourceUrl: 'https://www.szxuexiao.com/Examination/html/6624.html',
+      stem: '仓库里存有一批化肥，第一天卖出它的 2/5，第二天卖出 56 吨，还剩下总数的 25%，这批化肥一共有多少吨？',
+      answer: 160,
+      unitText: '吨',
+      simPreset: { engine: 'bsd_fraction_percent', submode: 'consume', params: { total: 160, r1: 40, r2: 25 } },
+      hints: [
+        '先找单位“1”：“它的 2/5”和“总数的 25%”都是把【这批化肥的总吨数】看作单位“1”。',
+        '在脑海里把一整条线段分成三段：第一天卖了 2/5（即 40%），最后还剩 25%，中间那一段就是第二天卖出的 56 吨！',
+        '中间 56 吨占总数的几分之几？用 1 - 2/5 - 25% = 35%（即 7/20），再用具体吨数 ÷ 对应分率！'
+      ],
+      solArith: '把化肥总数看作单位“1”。第一天卖出 2/5 = 40%，剩下 25%，则第二天卖出的 56 吨对应的分率是：1 - 40% - 25% = 35%。总吨数 = 56 ÷ 35% = 160（吨）。',
+      solEq: '解：设这批化肥一共有 x 吨。根据“总数 - 第一天 - 第二天 = 剩余”列方程：x - (2/5)x - 25%x = 56，即 0.35x = 56，解得 x = 160。',
+      pitfall: '切忌把具体数量“56吨”直接和分率“2/5”相加减！56吨带单位，必须找到它占总数的百分比（35%）才能相除。'
+    },
+    {
+      id: 'BSD-Q02',
+      title: '2024北师大版六年级上册期末冲刺真卷 · 解决问题第4题',
+      cat: 'bsd_circle_garden',
+      diff: '毕业统考',
+      sourceTitle: '2024年北师大版六年级数学上册期末考试冲刺试卷（城市学校网）',
+      sourceUrl: 'https://www.szxuexiao.com/Examination/html/6624.html',
+      stem: '一块正方形菜地，边长是 20 米，菜地中央装有一个自动浇灌装置，最大射程是 10 米，自动装置不能浇灌的菜地需要人工浇灌，需要人工浇灌的菜地面积是多少平方米？（π取3.14）',
+      answer: 86,
+      unitText: '平方米',
+      simPreset: { engine: 'bsd_circle_garden', submode: 'sprinkler', params: { side: 20 } },
+      hints: [
+        '想象喷灌水枪绕着中心旋转一圈，喷出的水迹是什么图形？是一个圆！“最大射程 10 米”是圆的直径还是半径？',
+        '射程是从中心喷头到最远水珠的距离，所以半径 r = 10 米！直径正好等于 20 米，刚好贴着正方形四条边的中点（内切圆）。',
+        '正方形四个角落喷不到水，人工浇灌面积 = 正方形面积 - 圆的面积。'
+      ],
+      solArith: '正方形面积 = 20 × 20 = 400（平方米）；自动喷灌圆面积 = 3.14 × 10² = 314（平方米）；人工浇灌四角面积 = 400 - 314 = 86（平方米）。',
+      solEq: '利用“外方内圆”面积比模型：边长为 2r 的正方形面积为 4r²，内切圆面积为 πr²，四角面积 = (4 - 3.14) × r² = 0.86 × 10² = 86（平方米）。',
+      pitfall: '最高频错误是把“射程 10 米”当成直径再除以 2 算成半径 5 米！记住：喷灌射程、钟表针长、拴牛绳长统统是半径 r！'
+    },
+    {
+      id: 'BSD-Q03',
+      title: '2024北师大版六年级上册期末冲刺真卷 · 解决问题第5题',
+      cat: 'bsd_ratio_scale',
+      diff: '基础母题',
+      sourceTitle: '2024年北师大版六年级数学上册期末考试冲刺试卷（城市学校网）',
+      sourceUrl: 'https://www.szxuexiao.com/Examination/html/6624.html',
+      stem: '学校买回一批课外读物，按 4:3 分给甲、乙两个班，分完后发现，甲班比乙班多分得 28 本，这批读物一共有多少本？',
+      answer: 196,
+      unitText: '本',
+      simPreset: { engine: 'bsd_ratio_scale', submode: 'diff_ratio', params: { ra: 4, rb: 3, diffBooks: 28 } },
+      hints: [
+        '甲班分 4 份，乙班分 3 份，题目给的“28本”是两班总和还是两班之差？',
+        '甲班比乙班多 4 - 3 = 1 份，正好对应多分得的 28 本，说明 1 份就是 28 本！',
+        '这批读物一共是 4 + 3 = 7 份，算出 7 份一共多少本即可。'
+      ],
+      solArith: '每份本数 = 28 ÷ (4 - 3) = 28（本）；总份数 = 4 + 3 = 7（份）；总本数 = 28 × 7 = 196（本）。',
+      solEq: '解：设这批读物一共有 x 本。甲班分得 (4/7)x 本，乙班分得 (3/7)x 本，列方程：(4/7)x - (3/7)x = 28，(1/7)x = 28，解得 x = 196。',
+      pitfall: '审题时切勿看到“按 4:3 分配”就习惯性用 28 ÷ (4+3)！一定要看已知具体数对应的是“和”、“差”还是“某一方”。'
+    },
+    {
+      id: 'BSD-Q04',
+      title: '北师大版六上《百分数的应用》教材典型题 · 恩格尔系数调查',
+      cat: 'bsd_fraction_percent',
+      diff: '基础母题',
+      sourceTitle: '北师大版六年级上册数学教案《百分数的应用》（新东方小学网）',
+      sourceUrl: 'https://xiaoxue.koolearn.com/20190924/195035.html',
+      stem: '国家利用恩格尔系数在某地区进行家庭生活水平调查，迈入小康的家庭有 74 户，占被调查家庭总数的 37%，被调查家庭一共是多少户？',
+      answer: 200,
+      unitText: '户',
+      simPreset: { engine: 'bsd_fraction_percent', submode: 'consume', params: { total: 200, r1: 37, r2: 63 } },
+      hints: [
+        '“占被调查家庭总数的 37%”——谁是单位“1”？被调查家庭总数是未知的单位“1”！',
+        '已知单位“1”的 37% 是 74 户，求单位“1”用乘法还是除法？',
+        '数量关系式：被调查总户数 × 37% = 74，逆运算用 74 ÷ 37%。'
+      ],
+      solArith: '已知部分量（74户）及其对应百分率（37%），求单位“1”总量：74 ÷ 37% = 74 ÷ 0.37 = 200（户）。',
+      solEq: '解：设被调查家庭一共是 x 户。列方程：37%x = 74，x = 74 ÷ 0.37，解得 x = 200。',
+      pitfall: '不要见百分数就用乘法（74 × 37% 算出来甚至不是整数）！单位“1”未知时，列方程或用“对应量÷对应率”。'
+    },
+    {
+      id: 'BSD-Q05',
+      title: '安徽省六年级期末调研真题 · 圆锥沙堆体积测量',
+      cat: 'bsd_cylinder_cone',
+      diff: '毕业统考',
+      sourceTitle: '安徽省合肥市瑶海区六年级期末调研数学试题（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/c02029e6564de518964bcf84b9d528ea81c72faf.html',
+      stem: '工地上有一个圆锥形的沙堆，测得底面周长是 9.42 米，高是 2 米，这堆沙的体积是多少立方米？（π取3.14）',
+      answer: 4.71,
+      unitText: '立方米',
+      simPreset: { engine: 'bsd_cylinder_cone', submode: 'submerge', params: { r: 3, h: 12, tankR: 15, dropH: 4 } },
+      hints: [
+        '实地测量沙堆没法直接插进沙堆中心量半径，所以工人总是先用皮尺绕底面一圈量出周长 C = 9.42 米。',
+        '由 C = 2πr 先反推半径：r = 9.42 ÷ (2 × 3.14) = 1.5（米）。',
+        '圆锥体积是等底等高圆柱体积的 1/3，千万别漏乘 1/3！'
+      ],
+      solArith: '① 底面半径 r = 9.42 ÷ 3.14 ÷ 2 = 1.5（米）；② 底面积 S = 3.14 × 1.5² = 7.065（平方米）；③ 圆锥体积 V = (1/3) × 7.065 × 2 = 4.71（立方米）。',
+      solEq: '合并综合公式法：V = (1/3) × π × [C ÷ (2π)]² × h = (1/3) × 3.14 × 2.25 × 2 = 3.14 × 1.5 = 4.71（立方米）。',
+      pitfall: '十个错题九个忘乘 1/3（误算成圆柱体积 14.13 立方米）！在动画里记住“3杯圆锥水才倒满1个等底等高圆柱”。'
+    },
+    {
+      id: 'BSD-Q06',
+      title: '安徽省六年级期末调研真题 · 正比例行程问题',
+      cat: 'bsd_ratio_scale',
+      diff: '基础母题',
+      sourceTitle: '安徽省合肥市瑶海区六年级期末调研数学试题（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/c02029e6564de518964bcf84b9d528ea81c72faf.html',
+      stem: '一辆汽车从甲地开往乙地，前 3 小时行驶了 150 千米，照这样的速度，从甲地到乙地共需 5 小时，甲乙两地相距多少千米？',
+      answer: 250,
+      unitText: '千米',
+      simPreset: { engine: 'bsd_motion_meet', submode: 'chase', params: { vA: 50, vB: 30, leadDist: 60 } },
+      hints: [
+        '“照这样的速度”这五个字翻译成数学语言就是：【速度一定（不变量）】！',
+        '北师大版六下第四单元：当速度一定时，路程和时间成什么比例？成正比例（比值一定）！',
+        '既可以用归一法先求每小时行 150÷3=50 千米，也可以直接列正比例 150 : 3 = x : 5。'
+      ],
+      solArith: '归一算术法：汽车每小时行驶速度 = 150 ÷ 3 = 50（千米/时）；5小时行驶总路程 = 50 × 5 = 250（千米）。',
+      solEq: '正比例解法：解：设甲乙两地相距 x 千米。因速度一定，路程与时间成正比例，列式：150 / 3 = x / 5，3x = 750，解得 x = 250。',
+      pitfall: '审清“共需 5 小时”还是“还要再行 5 小时”！本题是“共需 5 小时”，总时间为 5 小时而非 3+5=8 小时。'
+    },
+    {
+      id: 'BSD-Q07',
+      title: '安徽省六年级期末调研真题 · 圆柱水桶容积与单位换算',
+      cat: 'bsd_cylinder_cone',
+      diff: '基础母题',
+      sourceTitle: '安徽省合肥市瑶海区六年级期末调研数学试题（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/c02029e6564de518964bcf84b9d528ea81c72faf.html',
+      stem: '一个圆柱形水桶，从里面量底面直径是 20 厘米，高是 30 厘米，这个水桶的容积是多少升？（π取3.14）',
+      answer: 9.42,
+      unitText: '升',
+      simPreset: { engine: 'bsd_cylinder_cone', submode: 'rotate3d', params: { r: 5, h: 15, segments: 3, cutLen: 2 } },
+      hints: [
+        '已知底面直径 d = 20 厘米，第一步先折半求半径 r = 10 厘米（或先换算成分米：d = 2 分米，r = 1 分米，h = 3 分米）！',
+        '为什么先换算成分米更聪明？因为 1 立方分米 = 1 升，数字瞬间缩小 1000 倍不易算错零！',
+        '用 V = πr²h 算出立方分米数，直接就是升数。'
+      ],
+      solArith: '先换算单位法：20厘米 = 2分米（半径 r = 1分米），30厘米 = 3分米。容积 V = 3.14 × 1² × 3 = 9.42（立方分米）= 9.42（升）。',
+      solEq: '厘米计算再进率转化法：r = 20 ÷ 2 = 10（cm），V = 3.14 × 10² × 30 = 9420（cm³）。因为 1 升 = 1000 cm³，9420 ÷ 1000 = 9.42（升）。',
+      pitfall: '两大陷阱：① 把直径 20 直接平方算底面积；② 算出 9420 立方厘米后除以 100（错把体积进率 1000 记成面积进率 100）！'
+    },
+    {
+      id: 'BSD-Q08',
+      title: '小学六年级数学毕业真卷 · 填空压轴第12题（圆柱横截问题）',
+      cat: 'bsd_cylinder_cone',
+      diff: '名校压轴',
+      sourceTitle: '小学六年级数学毕业试卷及答案（城市学校网）',
+      sourceUrl: 'https://www.szxuexiao.com/Examination/html/4838.html',
+      stem: '一根长 2 米的直圆柱木料，横着截去 2 分米，和原来比，剩下的圆柱体木料的表面积减少 12.56 平方分米，原来圆柱体木料的体积是多少立方分米？（π取3.14）',
+      answer: 62.8,
+      unitText: '立方分米',
+      simPreset: { engine: 'bsd_cylinder_cone', submode: 'cut_compare', params: { r: 2, h: 20, segments: 2, cutLen: 4 } },
+      hints: [
+        '闭眼想象切香肠：横着截掉一截 2 分米后，原来的右底面虽然没了，但新切口又露出了一个一模一样的圆底面！所以上下两个底面积总和变没变？完全没变！',
+        '减少的 12.56 平方分米究竟是哪一块？正是截去那 2 分米长的一圈“树皮”（侧面积 = 底面周长 × 截去的高）！',
+        '底面周长 C = 12.56 ÷ 2 = 6.28 分米 → 半径 r = 1 分米 → 注意原长“2米”要先化成 20 分米再乘底面积！'
+      ],
+      solArith: '① 减少的侧面积求底面周长：C = 12.56 ÷ 2 = 6.28（分米）；② 半径 r = 6.28 ÷ (2 × 3.14) = 1（分米）；③ 底面积 S = 3.14 × 1² = 3.14（平方分米）；④ 统一单位：2米 = 20分米，原体积 V = 3.14 × 20 = 62.8（立方分米）。',
+      solEq: '解：设圆柱底面半径为 r 分米。由减少侧面积列方程：2 × 3.14 × r × 2 = 12.56，解得 r = 1。原长 2m = 20dm，原体积 = 3.14 × 1² × 20 = 62.8（立方分米）。',
+      pitfall: '双料连环坑：① 误以为表面积减少了底面积；② 算出底面积 3.14 平方分米后直接乘“2米”得出 6.28（忘了 2米 = 20分米）！'
+    },
+    {
+      id: 'BSD-Q09',
+      title: '小学六年级数学毕业真卷 · 解决问题第4题（圆锥钢锤质量）',
+      cat: 'bsd_cylinder_cone',
+      diff: '毕业统考',
+      sourceTitle: '小学六年级数学毕业试卷及答案（城市学校网）',
+      sourceUrl: 'https://www.szxuexiao.com/Examination/html/4838.html',
+      stem: '建筑工人用的一种圆锥体工具是用钢材铸造的，它的底面周长是 12.56 厘米，高是 6 厘米，如果每立方厘米钢重 7.8 克，这个工具重多少克？（π取3.14）',
+      answer: 195.936,
+      unitText: '克',
+      simPreset: { engine: 'bsd_cylinder_cone', submode: 'rotate3d', params: { r: 2, h: 6, segments: 3, cutLen: 2 } },
+      hints: [
+        '先由底面周长 12.56 厘米求出半径：r = 12.56 ÷ 6.28 = 2（厘米）。',
+        '求圆锥体积：V = (1/3) × 3.14 × 2² × 6 = 25.12（立方厘米）。',
+        '每立方厘米钢重 7.8 克，用总体积 × 7.8 即可求出总克数（若题目问千克则再除以1000）。'
+      ],
+      solArith: '① r = 12.56 ÷ 3.14 ÷ 2 = 2（cm）；② V = (1/3) × 3.14 × 2² × 6 = 25.12（cm³）；③ 质量 = 25.12 × 7.8 = 195.936（克）（合 0.195936 千克）。',
+      solEq: '分步先约分巧算：(1/3) × 6 = 2，所以 V = 3.14 × 4 × 2 = 25.12（cm³），总重 m = 25.12 × 7.8 = 195.936（克）。',
+      pitfall: '算圆锥体积时先拿 (1/3) 和高 6 约分成 2 再乘 3.14，能大幅减少小数乘法计算错误！'
+    },
+    {
+      id: 'BSD-Q10',
+      title: '小学六年级数学毕业真卷 · 解决问题第5题（经典工程合修）',
+      cat: 'bsd_work_coop',
+      diff: '基础母题',
+      sourceTitle: '小学六年级数学毕业试卷及答案（城市学校网）',
+      sourceUrl: 'https://www.szxuexiao.com/Examination/html/4838.html',
+      stem: '修一条路，甲队单独修 12 天完成，乙队单独修 15 天完成。两队合修几天可以完成？（可输入小数保留两位或分数如 20/3）',
+      answer: 6.67,
+      altAnswers: ['20/3', '6.67', '6.666'],
+      unitText: '天（准确值 20/3 天）',
+      simPreset: { engine: 'bsd_work_coop', submode: 'leave', params: { daysA: 12, daysB: 15, leaveA: 0, targetPct: 100 } },
+      hints: [
+        '题目没给这条路具体多少米怎么办？把整条路的总长看作单位“1”！',
+        '甲队每天修全长的 1/12，乙队每天修全长的 1/15，两队合修一天能修全长的 (1/12 + 1/15)。',
+        '合作时间 = 工作总量 1 ÷ 效率和 (1/12 + 1/15) = 1 ÷ (9/60) = 20/3（天）。'
+      ],
+      solArith: '把全长看作单位“1”。甲工效 1/12，乙工效 1/15，合修时间 = 1 ÷ (1/12 + 1/15) = 1 ÷ (3/20) = 20/3（天）（即 6又2/3 天）。',
+      solEq: '设值具象法（小学超好用验证技巧）：假设这条路长 60 米（12和15的最小公倍数），则甲每天修 5 米，乙每天修 4 米，合修每天修 9 米，需 60 ÷ 9 = 20/3（天）！',
+      pitfall: '千万不能把天数直接相加求平均（(12+15)÷2 = 13.5天——两个人一起干活怎么可能比甲单独干12天还慢呢？！用常识一验便知）。'
+    },
+    {
+      id: 'BSD-Q11',
+      title: '北师大版六上《看图找关系》真题 · 奶奶散步报亭折线图',
+      cat: 'bsd_motion_meet',
+      diff: '毕业统考',
+      sourceTitle: '北师大版小学六年级数学期末试卷（新东方教研卷）',
+      sourceUrl: 'https://cfiles.xdf.cn/contentaudit/upload/file/e2d87b18b1b644b9ac9f640450f57325.pdf',
+      stem: '奶奶去散步，从家出发走了 10 分钟到了一个离家 800 米的报亭，看了 10 分钟报纸后，用 15 分钟走回家。请问奶奶去报亭时的平均速度是每分钟多少米？',
+      answer: 80,
+      unitText: '米/分',
+      simPreset: { engine: 'bsd_motion_meet', submode: 'graph', params: { walkD: 800, tGo: 10, tStay: 10, tBack: 15 } },
+      hints: [
+        '在“时间—离家距离”折线图上，全程分为三段：0~10分斜向上升（去报亭）、10~20分水平横线（看报纸离家距离不变）、20~35分斜向下降回到0（走回家）。',
+        '去程走了 10 分钟，路程 800 米，去程速度 = 800 ÷ 10。',
+        '延伸思考：若求往返总路程平均速度（不含停留或含停留），总路程都是 800×2 = 1600 米！'
+      ],
+      solArith: '去程速度 = 800 ÷ 10 = 80（米/分）；看报 10 分钟静止（水平线段）；返程速度 = 800 ÷ 15 = 160/3 ≈ 53.3（米/分）（去陡回缓）。',
+      solEq: '折线斜率直观判别：横轴表示时间（共 10+10+15=35 分），纵轴表示离家距离（最高平台在 800 米处持续 10 分钟），去程线段比返程线段更陡。',
+      pitfall: '选折线图时最易错选“看报期间折线继续上升”或“回家后纵坐标没回到0”的干扰项！记住：原地停留 = 水平平台。'
+    },
+    {
+      id: 'BSD-Q12',
+      title: '小升初数学真题汇编 · 圆柱锯段增加表面积问题',
+      cat: 'bsd_cylinder_cone',
+      diff: '毕业统考',
+      sourceTitle: '小升初数学试题真题汇编-应用题60道附答案（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/3b55c0b3a46e58fafab069dc5022aaea988f410b.html',
+      stem: '一根长 2 米，底面半径是 4 厘米的圆柱形木段，把它锯成同样长的 4 根圆柱形的木段。表面积比原来增加了多少平方厘米？（π取3.14）',
+      answer: 301.44,
+      unitText: '平方厘米',
+      simPreset: { engine: 'bsd_cylinder_cone', submode: 'cut_compare', params: { r: 4, h: 20, segments: 4, cutLen: 2 } },
+      hints: [
+        '植树/锯木头规律：把 1 根木头锯成 4 段，需要锯几刀？需要锯 4 - 1 = 3 刀！',
+        '每锯开 1 刀，切口左右两边各露出 1 个圆形底面，也就是 1 刀增加 2 个底面积！',
+        '3 刀一共增加 3 × 2 = 6 个圆形底面，而“长 2 米”在这里是多余干扰条件！'
+      ],
+      solArith: '锯成 4 段需锯 4 - 1 = 3（次），增加底面个数 = 3 × 2 = 6（个）；每个底面积 = 3.14 × 4² = 50.24（cm²）；增加表面积 = 50.24 × 6 = 301.44（平方厘米）。',
+      solEq: '规律通式法：圆柱横锯成 n 段，增加表面积 ΔS = 2(n - 1)πr² = 2 × (4 - 1) × 3.14 × 16 = 301.44（平方厘米）。',
+      pitfall: '两大坑：① 误算成锯 4 刀增加 8 个面，或只乘 3 忘了 1 刀出 2 个面；② 被多余条件“长2米”迷惑去算侧面积！'
+    },
+    {
+      id: 'BSD-Q13',
+      title: '小升初数学真题汇编 · 标价打折仍获利求进价',
+      cat: 'bsd_fraction_percent',
+      diff: '毕业统考',
+      sourceTitle: '小升初数学试题真题汇编-应用题60道附答案（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/3b55c0b3a46e58fafab069dc5022aaea988f410b.html',
+      stem: '服装店销售某款服装，每件标价是 540 元，若按标价的 8 折出售，仍可获利 20%，则这款服装每件的进价是多少元？',
+      answer: 360,
+      unitText: '元',
+      simPreset: { engine: 'bsd_fraction_percent', submode: 'discount', params: { price: 540, disc: 80, profit: 20 } },
+      hints: [
+        '这道题有两个不同的基准：“8折”是标价 540 元的 80%；“获利 20%”是谁的 20%？是【进价（成本）】的 20%！',
+        '桥梁是“实际成交售价”：先由标价算出实际售价 = 540 × 80% = 432 元。',
+        '432 元比进价高了 20%，即相当于进价的 (1 + 20%) = 120%，反求进价！'
+      ],
+      solArith: '实际售价 = 540 × 80% = 432（元）；把进价看作单位“1”，进价 = 432 ÷ (1 + 20%) = 432 ÷ 1.2 = 360（元）。',
+      solEq: '解：设这款服装每件进价是 x 元。根据“进价×(1+利润率) = 标价×折扣”列方程：(1 + 20%)x = 540 × 80%，1.2x = 432，解得 x = 360。',
+      pitfall: '严禁写成 432 × (1 - 20%) = 345.6 元！利润率永远以“进价”为单位“1”，进价未知必须用除法或列方程。'
+    },
+    {
+      id: 'BSD-Q14',
+      title: '小升初数学真题汇编 · 圆柱鱼缸取出假山石排水法',
+      cat: 'bsd_cylinder_cone',
+      diff: '毕业统考',
+      sourceTitle: '小升初数学试题真题汇编-应用题60道附答案（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/3b55c0b3a46e58fafab069dc5022aaea988f410b.html',
+      stem: '一个圆柱形的金鱼缸，底面半径是 40 cm，里面有一座假山石全部浸没在水中（水没有溢出），取出假山石后，水面下降了 5 cm。这座假山的体积是多少立方厘米？（π取3.14）',
+      answer: 25120,
+      unitText: '立方厘米',
+      simPreset: { engine: 'bsd_cylinder_cone', submode: 'submerge', params: { r: 4, h: 15, tankR: 40, dropH: 5 } },
+      hints: [
+        '不规则假山石奇形怪状没法用长宽高公式，这就是北师大版五下《有趣的测量》教的“等积转化（排水法）”！',
+        '取出假山后，谁填补了假山原本占据的空间？上方那一层高 5 cm 的圆柱形水柱落下来填补了它！',
+        '所以：假山体积 = 鱼缸底面积 × 水面下降高度 Δh。'
+      ],
+      solArith: '鱼缸底面积 S = 3.14 × 40² = 5024（cm²）；下降水柱体积（即假山体积）V = 5024 × 5 = 25120（立方厘米）（合 25.12 立方分米）。',
+      solEq: '等积建模：V假山 = V下降水柱 = πR²·Δh = 3.14 × 1600 × 5 = 3.14 × 8000 = 25120（cm³）。',
+      pitfall: '看清题目给的是底面半径（40cm）还是直径，且注意单位是 cm³ 还是 dm³。'
+    },
+    {
+      id: 'BSD-Q15',
+      title: '小升初数学真题汇编 · 三家文具店促销最优化决策',
+      cat: 'bsd_fraction_percent',
+      diff: '毕业统考',
+      sourceTitle: '小升初数学试题真题汇编-应用题60道附答案（百度题库）',
+      sourceUrl: 'http://ziliao.baidu.com/view/3b55c0b3a46e58fafab069dc5022aaea988f410b.html',
+      stem: '三家文具店某种练习本单价都是 0.5 元/本。儿童节优惠：中天店一律九折；家和店“买五本送一本”；丰美店“满 65 元八折”。学校买 120 本练习本，最少只需花多少元？',
+      answer: 50,
+      unitText: '元（家和店最合算）',
+      simPreset: { engine: 'bsd_fraction_percent', submode: 'discount', params: { price: 60, disc: 83, profit: 20 } },
+      hints: [
+        '先算不打折原总价：120 × 0.5 = 60 元。一眼识破丰美店的“文字陷阱”：60 元满没满 65 元？没满！所以丰美店一分钱不打折，要花 60 元！',
+        '中天店九折：60 × 90% = 54 元。',
+        '家和店“买五送一”：把（5本付费 + 1本赠送 = 6本）打包成 1 组！120 本里有 120 ÷ 6 = 20 组，只需付 20 × 5 = 100 本的钱！'
+      ],
+      solArith: '原总价 = 120 × 0.5 = 60（元）。① 中天店：60 × 0.9 = 54（元）；② 家和店：120 ÷ (5+1) = 20（组），付费本数 = 20 × 5 = 100（本），花费 100 × 0.5 = 50（元）；③ 丰美店：60元 < 65元不享八折，仍需 60（元）。50 < 54 < 60，去家和店最合算，只需 50 元。',
+      solEq: '折算等效折扣率对比：中天店等效 9 折；家和店买5得6等效 5/6 ≈ 8.33 折；丰美店未达门槛等效 10 折。故家和店（50元）最优。',
+      pitfall: '两个致命易错点：① 看到丰美店“八折”最低就盲目算 60×0.8=48 元，忽略“满65元”门槛；② 把“买五送一”错算成 120 - 120÷5 = 96 本！'
+    },
+    {
+      id: 'BSD-Q16',
+      title: '六年级数学经典压轴母题 · 离中点 15 千米相遇问题',
+      cat: 'bsd_motion_meet',
+      diff: '名校压轴',
+      sourceTitle: '六年级数学应用题大全155道附答案（搜狐教育题库）',
+      sourceUrl: 'https://www.sohu.com/a/252773562_479671',
+      stem: '汽车的速度是火车速度的 4/7。两车同时从两地相向而行，在离中点 15 千米处相遇，这时火车行了多少千米？',
+      answer: 70,
+      unitText: '千米',
+      simPreset: { engine: 'bsd_motion_meet', submode: 'midpoint', params: { vA: 70, vB: 40, meetT: 1 } },
+      hints: [
+        '在仿真图里盯住中点小旗：火车快，越过了中点 15 千米；汽车慢，还差 15 千米才到中点！请问火车比汽车一共多走了多少千米？',
+        '不是 15 千米，而是 15 × 2 = 30 千米！（一个多 15，一个少 15，相差两个 15！）',
+        '时间相同，路程比等于速度比 = 7 : 4。火车行 7 份，汽车行 4 份，相差 3 份对应 30 千米！'
+      ],
+      solArith: '两车相遇时路程差 = 15 × 2 = 30（千米）；速度比 v火:v汽 = 7:4，路程比也是 7:4；每份路程 = 30 ÷ (7 - 4) = 10（千米）；火车行了 10 × 7 = 70（千米）。',
+      solEq: '解：设全程为 x 千米。相遇时火车行了 (7/11)x 千米，超过中点 (1/2)x 千米 15 千米：(7/11)x - (1/2)x = 15，(3/22)x = 15，解得 x = 110。火车行了 110 × (7/11) = 70（千米）。',
+      pitfall: '90% 缺乏画图习惯的学生会把路程差当成 15 千米算出 35 千米！只要画出中点竖线，一眼就能看到“一超一欠差双倍”。'
+    },
+    {
+      id: 'BSD-Q17',
+      title: '六年级数学经典压轴母题 · 工程合作中途请假问题',
+      cat: 'bsd_work_coop',
+      diff: '名校压轴',
+      sourceTitle: '六年级数学应用题大全155道附答案（搜狐教育题库）',
+      sourceUrl: 'https://www.sohu.com/a/252773562_479671',
+      stem: '一项工程，甲独做 18 天完成，乙独做 15 天完成，甲、乙两人合做，但甲中途有事请假 4 天，那么甲完成任务时实际做了多少天？',
+      answer: 6,
+      unitText: '天',
+      simPreset: { engine: 'bsd_work_coop', submode: 'leave', params: { daysA: 18, daysB: 15, leaveA: 4, targetPct: 100 } },
+      hints: [
+        '把整个工期拆成两段看：甲请假那 4 天，工地停工了吗？没有，乙还在独自干了 4 天！',
+        '乙独自干 4 天完成了总工程的 4 × (1/15) = 4/15，剩下 1 - 4/15 = 11/15 是谁干的？是甲和乙一起合干的！',
+        '甲实际做的天数，正好就是甲、乙两人共同合做的天数！'
+      ],
+      solArith: '乙单独做 4 天完成工作量：4 × (1/15) = 4/15；剩余由甲乙合做的工作量：1 - 4/15 = 11/15；甲实际做（即两人合做）天数 = (11/15) ÷ (1/18 + 1/15) = (11/15) ÷ (11/90) = 6（天）。',
+      solEq: '解：设甲实际做了 x 天，则乙全程做了 (x + 4) 天。列方程：x/18 + (x + 4)/15 = 1，两边同乘 90 得 5x + 6(x + 4) = 90，11x = 66，解得 x = 6。',
+      pitfall: '审清最后一句问的是“甲实际做了多少天（6天）”还是“这项工程一共用了多少天（6+4=10天）”！'
+    },
+    {
+      id: 'BSD-Q18',
+      title: '六年级数学经典母题 · 长方体棱长总和按比分配求体积',
+      cat: 'bsd_ratio_scale',
+      diff: '毕业统考',
+      sourceTitle: '六年级数学应用题大全155道附答案（搜狐教育题库）',
+      sourceUrl: 'https://www.sohu.com/a/252773562_479671',
+      stem: '一个长方体的棱长总和是 144 厘米，它的长、宽、高之比是 4:3:2，这个长方体的体积是多少立方厘米？',
+      answer: 1536,
+      unitText: '立方厘米',
+      simPreset: { engine: 'bsd_ratio_scale', submode: 'cuboid_edge', params: { edgeSum: 144, ra: 4, rb: 3, rc: 2 } },
+      hints: [
+        '数一数长方体框架一共有几条棱？4条长、4条宽、4条高，共 12 条棱！',
+        '144 厘米是 4 组（长+宽+高）的总和，所以分份数之前必须先算出一组（长+宽+高）= 144 ÷ 4 = 36 厘米！',
+        '把 36 厘米按 4:3:2 分成 9 份，每份 4 厘米，求出长、宽、高再相乘得体积。'
+      ],
+      solArith: '一组长宽高之和 = 144 ÷ 4 = 36（cm）；每份长度 = 36 ÷ (4 + 3 + 2) = 4（cm）；长 = 16cm，宽 = 12cm，高 = 8cm；体积 V = 16 × 12 × 8 = 1536（立方厘米）。',
+      solEq: '解：设长、宽、高分别为 4x、3x、2x 厘米。列方程：4 × (4x + 3x + 2x) = 144，36x = 144，x = 4。故长16、宽12、高8，体积 = 16×12×8 = 1536（cm³）。',
+      pitfall: '头号惨案：忘了除以 4，直接用 144 按 4:3:2 分配得出长64、宽48、高32，体积算大 64 倍（4³倍）！'
+    }
+  ];
+
+  // ==================== 3-STEP IMAGINATION DRILLS ====================
+  const DRILLS = [
+    {
+      title: '第一关：六安裕安果园喷灌盲区想象',
+      stem: '张大伯有一块边长 12 米的正方形猕猴桃园，正中间装了一个最大射程 6 米的旋转喷头。求喷不到水的角落面积。',
+      step1Q: '第一步【脑海成像】：旋转喷头喷出的水迹与正方形果园是什么位置关系？',
+      step1Opts: ['圆在正方形外面包住四个顶点', '圆在正方形正中间，直径12米刚好贴住四条边中点', '圆的直径是6米，只占中间很小一块'],
+      step1Ans: 1,
+      step2Q: '第二步【抓准关键量】：题目里的“最大射程 6 米”对应圆的什么量？',
+      step2Opts: ['圆的周长 C = 6 米', '圆的直径 d = 6 米', '圆的半径 r = 6 米'],
+      step2Ans: 2,
+      step3Q: '第三步【精准求值】：喷不到水的四个角落总面积是多少平方米？（π取3.14）',
+      step3Ans: 30.96,
+      explain: '正方形面积 = 12×12 = 144 m²，圆面积 = 3.14×6² = 113.04 m²，角落面积 = 144 - 113.04 = 30.96 m²。'
+    },
+    {
+      title: '第二关：圆柱木料横锯表面积突变想象',
+      stem: '把一根底面半径 3 分米、长 15 分米的圆柱形杉木，横着锯成同样长的 3 段小圆柱。表面积增加了多少平方分米？',
+      step1Q: '第一步【脑海成像】：电锯把木头锯成 3 段，一共锯了几刀？露出了几个新圆面？',
+      step1Opts: ['锯 3 刀，露出 3 个圆面', '锯 2 刀，每刀露出左右 2 个面，共增加 4 个圆底面', '侧面积也跟着增加了'],
+      step1Ans: 1,
+      step2Q: '第二步【排除干扰项】：题目中哪个数字在求“增加的表面积”时完全用不上？',
+      step2Opts: ['底面半径 3 分米', '锯成 3 段', '原木料长 15 分米'],
+      step2Ans: 2,
+      step3Q: '第三步【精准求值】：表面积一共比原来增加了多少平方分米？（π取3.14）',
+      step3Ans: 113.04,
+      explain: '锯成3段切2刀，增加 2×2=4 个底面：4 × 3.14 × 3² = 4 × 28.26 = 113.04（平方分米）。'
+    },
+    {
+      title: '第三关：相向而行“离中点偏离”想象',
+      stem: '客车和货车同时从六安、合肥两站相向开出，客车与货车的速度比是 5:3，两车在距离中点 12 千米处相遇。求两站总距离。',
+      step1Q: '第一步【脑海成像】：相遇点在中点的哪一侧？客车比货车多开了多少千米？',
+      step1Opts: ['偏向货车出发侧，客车比货车多开了 12×2 = 24 千米', '正好在中点，两车开得一样多', '客车只比货车多开了 12 千米'],
+      step1Ans: 0,
+      step2Q: '第二步【份数对应】：把全程按速度比分成 5 + 3 = 8 份，多开的 24 千米对应几份？',
+      step2Opts: ['对应 5 - 3 = 2 份', '对应 5 + 3 = 8 份', '对应 1 份'],
+      step2Ans: 0,
+      step3Q: '第三步【精准求值】：两站之间的总距离是多少千米？',
+      step3Ans: 96,
+      explain: '路程差 = 12×2 = 24 km，每份 = 24 ÷ (5-3) = 12 km，全程 = 12 × (5+3) = 96 千米。'
+    },
+    {
+      title: '第四关：铁丝焊接长方体框架陷阱识别',
+      stem: '用一根 72 厘米长的铁丝焊接成一个长方体教具框架，长、宽、高的比是 3:2:1，给它糊上彩纸做成纸盒，体积是多少立方厘米？',
+      step1Q: '第一步【脑海成像】：72 厘米铁丝焊接成了几条长、几条宽、几条高？',
+      step1Opts: ['1条长、1条宽、1条高', '2条长、2条宽、2条高', '4条长、4条宽、4条高（共4组长宽高）'],
+      step1Ans: 2,
+      step2Q: '第二步【抓准和量】：按 3:2:1 分配之前，必须先算出一组（长+宽+高）是多少厘米？',
+      step2Opts: ['72 ÷ 4 = 18 厘米', '72 ÷ 2 = 36 厘米', '直接用 72 厘米分配'],
+      step2Ans: 0,
+      step3Q: '第三步【精准求值】：这个长方体纸盒的体积是多少立方厘米？',
+      step3Ans: 162,
+      explain: '一组长宽高 = 72÷4 = 18 cm，每份 = 18÷(3+2+1) = 3 cm，长9、宽6、高3，体积 = 9×6×3 = 162 cm³。'
+    }
+  ];
+
+  // ==================== APP STATE ====================
+  const state = {
+    activeTab: 'sim',
+    projector: false,
+    engineIdx: 0,
+    submodeIdx: 0,
+    playing: true,
+    speed: 1.0,
+    progress: 65,
+    gradeFilter: 'all',
+    qSearch: '',
+    qCat: 'all',
+    qDiff: 'all',
+    onlyStar: false,
+    isComposing: false,
+    drillIdx: 0,
+    drillStepState: { s1: null, s2: null, s3Done: false },
+    exportMode: 'single_sim',
+    exportSimId: 'bsd_fraction_percent',
+    exportSingleQId: 'BSD-Q01',
+    exportTopicCat: 'bsd_cylinder_cone',
+    exportSelectedQs: ['BSD-Q01', 'BSD-Q04'],
+    exportSearch: ''
+  };
+
+  // ==================== TAB SWITCHING ====================
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playTone('tap');
+      state.activeTab = btn.dataset.tab;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + state.activeTab));
+      if (state.activeTab === 'sim') resizeAndDraw();
+      if (state.activeTab === 'curriculum') renderCurriculum();
+      if (state.activeTab === 'bank') renderQuestionBank();
+      if (state.activeTab === 'training') renderDrill();
+      if (state.activeTab === 'teacher') renderExporter();
+    });
+  });
+
+  document.getElementById('btnProjector').addEventListener('click', function() {
+    state.projector = !state.projector;
+    document.body.classList.toggle('projector-mode', state.projector);
+    this.classList.toggle('active', state.projector);
+    this.textContent = state.projector ? '🖥️ 退出大屏护眼模式' : '🖥️ 教室大屏护眼模式';
+    drawSimulation();
+  });
+
+  document.getElementById('btnSound').addEventListener('click', function() {
+    soundEnabled = !soundEnabled;
+    this.classList.toggle('active', soundEnabled);
+    this.textContent = soundEnabled ? '🔊 课堂音效：开' : '🔇 课堂音效：关';
+    if (soundEnabled) playTone('tap');
+  });
+
+  // ==================== SIMULATION UI & CONTROLS ====================
+  function renderEngineList() {
+    const box = document.getElementById('engineList');
+    box.innerHTML = '';
+    ENGINES.forEach((eng, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'engine-btn' + (idx === state.engineIdx ? ' active' : '');
+      btn.innerHTML = '<span class="engine-tag">' + eng.tag + '</span><div>' + eng.name + '</div>';
+      btn.addEventListener('click', () => {
+        playTone('tap');
+        state.engineIdx = idx;
+        state.submodeIdx = 0;
+        state.progress = 65;
+        state.playing = true;
+        updatePlayBtn();
+        renderEngineList();
+        renderSimHeaderAndControls();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderSimHeaderAndControls() {
+    const eng = ENGINES[state.engineIdx];
+    const sub = eng.submodes[state.submodeIdx];
+    document.getElementById('simTitle').textContent = eng.name;
+    document.getElementById('simUnitBadge').textContent = eng.unit;
+
+    const subBox = document.getElementById('submodeContainer');
+    subBox.innerHTML = '';
+    eng.submodes.forEach((sm, sIdx) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'submode-chip' + (sIdx === state.submodeIdx ? ' active' : '');
+      chip.textContent = sm.label;
+      chip.addEventListener('click', () => {
+        playTone('tap');
+        state.submodeIdx = sIdx;
+        state.progress = 70;
+        renderSimHeaderAndControls();
+      });
+      subBox.appendChild(chip);
+    });
+
+    renderParamSliders(eng, sub.id);
+    renderLinkedQuestions(eng.id);
+    drawSimulation();
+  }
+
+  function getSliderDefs(engId, subId) {
+    if (engId === 'bsd_fraction_percent') {
+      if (subId === 'consume') return [
+        { k: 'total', label: '单位“1”总量（吨/户）', min: 40, max: 400, step: 10 },
+        { k: 'r1', label: '第一天卖出分率 (%)', min: 10, max: 55, step: 5 },
+        { k: 'r2', label: '最后剩余百分比 (%)', min: 10, max: 40, step: 5 }
+      ];
+      if (subId === 'discount') return [
+        { k: 'price', label: '商品标价（元）', min: 100, max: 900, step: 20 },
+        { k: 'disc', label: '销售折扣 (%)', min: 50, max: 95, step: 5 },
+        { k: 'profit', label: '仍获利润率 (%)', min: 5, max: 50, step: 5 }
+      ];
+      return [
+        { k: 'chgA', label: '甲店先涨再降幅度 (%)', min: 5, max: 30, step: 5 },
+        { k: 'chgB', label: '乙店先涨再降幅度 (%)', min: 5, max: 40, step: 5 }
+      ];
+    }
+    if (engId === 'bsd_motion_meet') {
+      if (subId === 'midpoint') return [
+        { k: 'vA', label: '快车（火车）速度 km/h', min: 40, max: 110, step: 5 },
+        { k: 'vB', label: '慢车（汽车）速度 km/h', min: 20, max: 90, step: 5 },
+        { k: 'meetT', label: '相遇用时（小时）', min: 1, max: 5, step: 0.5 }
+      ];
+      if (subId === 'graph') return [
+        { k: 'walkD', label: '报亭离家距离（米）', min: 300, max: 1200, step: 100 },
+        { k: 'tGo', label: '去程步行时间（分）', min: 5, max: 20, step: 1 },
+        { k: 'tStay', label: '报亭看报停留（分）', min: 5, max: 20, step: 1 },
+        { k: 'tBack', label: '返程回家时间（分）', min: 5, max: 25, step: 1 }
+      ];
+      return [
+        { k: 'vA', label: '后车追赶速度 km/h', min: 50, max: 110, step: 5 },
+        { k: 'vB', label: '前车行驶速度 km/h', min: 25, max: 75, step: 5 },
+        { k: 'leadDist', label: '初始领先距离 km', min: 20, max: 150, step: 10 }
+      ];
+    }
+    if (engId === 'bsd_cylinder_cone') {
+      if (subId === 'cut_compare') return [
+        { k: 'r', label: '圆柱底面半径 r (cm)', min: 1, max: 8, step: 1 },
+        { k: 'segments', label: '横锯成段数 N（切N-1刀）', min: 2, max: 6, step: 1 },
+        { k: 'cutLen', label: '或横截缩短长度 (dm)', min: 1, max: 6, step: 1 }
+      ];
+      if (subId === 'submerge') return [
+        { k: 'tankR', label: '圆柱鱼缸底面半径 (cm)', min: 10, max: 50, step: 5 },
+        { k: 'dropH', label: '取出假山水面下降 (cm)', min: 1, max: 12, step: 1 }
+      ];
+      return [
+        { k: 'r', label: '直角边/旋转半径 r (cm)', min: 2, max: 8, step: 1 },
+        { k: 'h', label: '旋转轴高度 h (cm)', min: 4, max: 18, step: 1 }
+      ];
+    }
+    if (engId === 'bsd_ratio_scale') {
+      if (subId === 'cuboid_edge') return [
+        { k: 'edgeSum', label: '长方体12条棱总和 (cm)', min: 48, max: 216, step: 12 },
+        { k: 'ra', label: '长占份数', min: 2, max: 6, step: 1 },
+        { k: 'rb', label: '宽占份数', min: 1, max: 5, step: 1 },
+        { k: 'rc', label: '高占份数', min: 1, max: 4, step: 1 }
+      ];
+      if (subId === 'diff_ratio') return [
+        { k: 'ra', label: '甲班分配份数', min: 2, max: 8, step: 1 },
+        { k: 'rb', label: '乙班分配份数', min: 1, max: 7, step: 1 },
+        { k: 'diffBooks', label: '两班相差本数', min: 10, max: 80, step: 2 }
+      ];
+      return [
+        { k: 'scaleK', label: '图形按 k : 1 放大倍数', min: 1, max: 4, step: 1 },
+        { k: 'ra', label: '原长方形底边格数', min: 2, max: 4, step: 1 },
+        { k: 'rb', label: '原长方形高格数', min: 1, max: 3, step: 1 }
+      ];
+    }
+    if (engId === 'bsd_work_coop') {
+      return [
+        { k: 'daysA', label: '甲单独完成天数', min: 6, max: 30, step: 2 },
+        { k: 'daysB', label: '乙单独完成天数', min: 6, max: 30, step: 3 },
+        { k: 'leaveA', label: '甲中途请假天数', min: 0, max: 8, step: 1 }
+      ];
+    }
+    if (subId === 'sprinkler') return [
+      { k: 'side', label: '正方形菜地边长 (m)', min: 8, max: 40, step: 2 }
+    ];
+    if (subId === 'ring') return [
+      { k: 'ringD', label: '内圆花坛直径 (m)', min: 6, max: 30, step: 2 },
+      { k: 'roadW', label: '环形水泥路宽 (m)', min: 1, max: 6, step: 1 }
+    ];
+    return [
+      { k: 'handLen', label: '挂钟分针长度 r (cm)', min: 6, max: 30, step: 2 },
+      { k: 'mins', label: '分针走过时间（分钟）', min: 15, max: 60, step: 5 }
+    ];
+  }
+
+  function renderParamSliders(eng, subId) {
+    const container = document.getElementById('paramSliders');
+    container.innerHTML = '';
+    const defs = getSliderDefs(eng.id, subId);
+    defs.forEach(d => {
+      const wrap = document.createElement('div');
+      wrap.className = 'slider-group';
+      const val = eng.params[d.k];
+      wrap.innerHTML = '<div class="slider-label"><span>' + d.label + '</span><span id="val_' + d.k + '" style="color:var(--primary);">' + val + '</span></div>' +
+        '<input type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '" value="' + val + '">';
+      const inp = wrap.querySelector('input');
+      inp.addEventListener('input', () => {
+        eng.params[d.k] = parseFloat(inp.value);
+        wrap.querySelector('#val_' + d.k).textContent = eng.params[d.k];
+        drawSimulation();
+      });
+      container.appendChild(wrap);
+    });
+  }
+
+  function renderLinkedQuestions(engId) {
+    const box = document.getElementById('linkedQuestionsBox');
+    box.innerHTML = '';
+    const matches = QUESTIONS.filter(q => q.cat === engId).slice(0, 3);
+    matches.forEach(q => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.style.textAlign = 'left';
+      b.style.fontSize = '0.82rem';
+      b.textContent = '📌 ' + q.id + '：' + q.stem.slice(0, 26) + '...';
+      b.addEventListener('click', () => loadQuestionIntoSim(q));
+      box.appendChild(b);
+    });
+  }
+
+  function loadQuestionIntoSim(q) {
+    playTone('ok');
+    const eIdx = ENGINES.findIndex(e => e.id === q.simPreset.engine);
+    if (eIdx >= 0) {
+      state.engineIdx = eIdx;
+      const eng = ENGINES[eIdx];
+      const sIdx = eng.submodes.findIndex(s => s.id === q.simPreset.submode);
+      state.submodeIdx = sIdx >= 0 ? sIdx : 0;
+      Object.assign(eng.params, q.simPreset.params);
+      state.progress = 15;
+      state.playing = true;
+      state.activeTab = 'sim';
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'sim'));
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-sim'));
+      updatePlayBtn();
+      renderEngineList();
+      renderSimHeaderAndControls();
+      showToast('已载入真题【' + q.id + '】参数并启动动态演示！');
+    }
+  }
+
+  // ==================== PLAYBACK LOOP ====================
+  let rafId = null;
+  let lastTs = 0;
+  function updatePlayBtn() {
+    document.getElementById('btnPlayPause').textContent = state.playing ? '⏸ 暂停动画' : '▶ 播放动画';
+  }
+  document.getElementById('btnPlayPause').addEventListener('click', () => {
+    state.playing = !state.playing;
+    if (state.playing && state.progress >= 100) state.progress = 0;
+    updatePlayBtn();
+  });
+  document.getElementById('btnResetSim').addEventListener('click', () => {
+    state.progress = 0;
+    state.playing = true;
+    updatePlayBtn();
+    drawSimulation();
+  });
+  document.getElementById('btnSpeed').addEventListener('click', function() {
+    const speeds = [0.5, 1.0, 2.0];
+    const idx = (speeds.indexOf(state.speed) + 1) % speeds.length;
+    state.speed = speeds[idx];
+    this.textContent = '⏩ 倍速：' + state.speed.toFixed(1) + 'x';
+  });
+  document.getElementById('simProgressSlider').addEventListener('input', function() {
+    state.progress = parseFloat(this.value);
+    state.playing = false;
+    updatePlayBtn();
+    document.getElementById('simProgressLabel').textContent = Math.round(state.progress) + '%';
+    drawSimulation();
+  });
+  document.querySelectorAll('#keyframePills .step-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      state.playing = false;
+      state.progress = parseFloat(pill.dataset.kf);
+      document.querySelectorAll('#keyframePills .step-pill').forEach(p => p.classList.toggle('active', p === pill));
+      updatePlayBtn();
+      drawSimulation();
+    });
+  });
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state.activeTab === 'sim' && state.playing) {
+      state.progress += dt * 16 * state.speed;
+      if (state.progress >= 100) {
+        state.progress = 100;
+        state.playing = false;
+        updatePlayBtn();
+      }
+      document.getElementById('simProgressSlider').value = state.progress;
+      document.getElementById('simProgressLabel').textContent = Math.round(state.progress) + '%';
+      drawSimulation();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // ==================== CANVAS DRAWING ENGINES ====================
+  function resizeAndDraw() {
+    drawSimulation();
+  }
+  window.addEventListener('resize', resizeAndDraw);
+
+  function drawRoundedRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  function drawBrace(ctx, x1, x2, y, dir, color, label) {
+    const mid = (x1 + x2) / 2;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x1, y + dir * 8);
+    ctx.lineTo(x2, y + dir * 8);
+    ctx.lineTo(x2, y);
+    ctx.moveTo(mid, y + dir * 8);
+    ctx.lineTo(mid, y + dir * 14);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = 'bold 13px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, mid, y + dir * 28);
+  }
+
+  function drawSimulation() {
+    const canvas = document.getElementById('simCanvas');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(640, rect.width || 820);
+    const H = 460;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const _origFillText = ctx.fillText.bind(ctx);
+    ctx.fillText = function(txt, x, y, maxW) {
+      if (maxW !== undefined) return _origFillText(txt, x, y, maxW);
+      const align = ctx.textAlign || 'start';
+      let avail = W - 18 - x;
+      if (align === 'center') avail = Math.min(x - 14, W - 14 - x) * 2;
+      else if (align === 'right' || align === 'end') avail = x - 14;
+      if (avail > 30) return _origFillText(txt, x, y, avail);
+      return _origFillText(txt, x, y);
+    };
+
+    const dark = state.projector;
+    const bgTop = dark ? '#1e293b' : '#f8fafc';
+    const bgBot = dark ? '#0f172a' : '#ffffff';
+    const fg = dark ? '#f8fafc' : '#1e293b';
+    const muted = dark ? '#94a3b8' : '#64748b';
+    const teal = dark ? '#2dd4bf' : '#0f766e';
+    const amber = dark ? '#fbbf24' : '#d97706';
+    const red = dark ? '#f87171' : '#dc2626';
+    const blue = dark ? '#60a5fa' : '#2563eb';
+
+    ctx.fillStyle = bgTop;
+    ctx.fillRect(0, 0, W, H * 0.52);
+    ctx.fillStyle = bgBot;
+    ctx.fillRect(0, H * 0.52, W, H * 0.48);
+    ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(20, H * 0.52);
+    ctx.lineTo(W - 20, H * 0.52);
+    ctx.stroke();
+
+    ctx.fillStyle = muted;
+    ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('【第一阶：具象情境剧场】', 22, 24);
+    ctx.fillText('【第二阶：数形桥梁建模（动态线段图 / 截面展开）】', 22, H * 0.52 + 22);
+
+    const eng = ENGINES[state.engineIdx];
+    const subId = eng.submodes[state.submodeIdx].id;
+    const p = state.progress / 100;
+    const readout = document.getElementById('liveReadout');
+
+    if (eng.id === 'bsd_fraction_percent') {
+      if (subId === 'consume') {
+        const total = eng.params.total;
+        const r1 = eng.params.r1 / 100;
+        const r2 = eng.params.r2 / 100;
+        const rMid = Math.max(0.05, 1 - r1 - r2);
+        const midTons = +(total * rMid).toFixed(1);
+        const curUsed = Math.min(1 - r2, (1 - r2) * p);
+
+        // Tank visualization
+        const tx = 90, ty = 45, tw = 150, th = 165;
+        drawRoundedRect(ctx, tx, ty, tw, th, 10, dark ? '#334155' : '#e2e8f0', teal);
+        const fillRatio = 1 - curUsed;
+        const fh = th * fillRatio;
+        drawRoundedRect(ctx, tx + 4, ty + th - fh, tw - 8, Math.max(0, fh - 4), 6, dark ? 'rgba(45,212,191,0.45)' : 'rgba(15,118,110,0.32)', null);
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('化肥仓 / 水缸', tx + tw / 2, ty + th + 22);
+        ctx.fillText('剩余 ' + Math.round(fillRatio * 100) + '%', tx + tw / 2, ty + th / 2);
+
+        // Crates moving out
+        const crateX = 290 + p * 90;
+        drawRoundedRect(ctx, crateX, 75, 150, 52, 8, dark ? '#134e4a' : '#ccfbf1', teal);
+        ctx.fillStyle = teal;
+        ctx.fillText('第1天卖出 ' + Math.round(r1 * 100) + '%', crateX + 75, 106);
+
+        drawRoundedRect(ctx, crateX + 25, 140, 175, 52, 8, dark ? '#451a03' : '#fef3c7', amber);
+        ctx.fillStyle = amber;
+        ctx.fillText('第2天卖出 ' + midTons + ' (具体量!)', crateX + 112, 171);
+
+        // Bottom: Line segment model
+        const lx = 70, lw = W - 140, ly = H * 0.68;
+        ctx.lineWidth = 14;
+        const w1 = lw * r1 * Math.min(1, p * 1.6);
+        const w2 = lw * rMid * Math.max(0, Math.min(1, (p - 0.3) * 1.6));
+        const w3 = lw * r2;
+        ctx.fillStyle = dark ? '#334155' : '#e2e8f0';
+        ctx.fillRect(lx, ly, lw, 18);
+        ctx.fillStyle = teal;
+        ctx.fillRect(lx, ly, w1, 18);
+        ctx.fillStyle = amber;
+        ctx.fillRect(lx + lw * r1, ly, w2, 18);
+        ctx.fillStyle = blue;
+        ctx.fillRect(lx + lw * (r1 + rMid), ly, w3, 18);
+
+        drawBrace(ctx, lx, lx + lw, ly - 8, -1, fg, '单位“1”总量 = ? （待求）');
+        drawBrace(ctx, lx, lx + lw * r1, ly + 22, 1, teal, '第1天 ' + Math.round(r1 * 100) + '%');
+        drawBrace(ctx, lx + lw * r1, lx + lw * (r1 + rMid), ly + 22, 1, amber, midTons + ' 对应 ' + Math.round(rMid * 100) + '%');
+        drawBrace(ctx, lx + lw * (r1 + rMid), lx + lw, ly + 22, 1, blue, '还剩 ' + Math.round(r2 * 100) + '%');
+
+        readout.innerHTML = '<strong>【量率对应核心破题】</strong><br>中间具体数量 <code>' + midTons + '</code> 对应的分率 = <code>1 - ' + Math.round(r1 * 100) + '% - ' + Math.round(r2 * 100) + '% = ' + Math.round(rMid * 100) + '%</code><br>单位“1”总量 = <code>' + midTons + ' ÷ ' + Math.round(rMid * 100) + '% = ' + total + '</code>！';
+      } else if (subId === 'discount') {
+        const price = eng.params.price, disc = eng.params.disc, profit = eng.params.profit;
+        const sale = +(price * disc / 100).toFixed(1);
+        const cost = +(sale / (1 + profit / 100)).toFixed(1);
+        const barMax = price * 1.05;
+        const bx = 120, bw = W - 220;
+
+        drawRoundedRect(ctx, bx, 60, (price / barMax) * bw, 36, 8, blue, null);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = 'bold 13px "Microsoft YaHei"';
+        ctx.fillText('① 吊牌标价：' + price + ' 元（折扣的单位1）', bx + 12, 83);
+
+        drawRoundedRect(ctx, bx, 115, (sale / barMax) * bw * Math.min(1, p * 1.4), 36, 8, amber, null);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('② 实际成交价（打' + (disc / 10) + '折）：' + sale + ' 元', bx + 12, 138);
+
+        drawRoundedRect(ctx, bx, 170, (cost / barMax) * bw * Math.max(0, (p - 0.2) * 1.25), 36, 8, teal, null);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('③ 反推进货成本价：' + cost + ' 元（利润率的单位1）', bx + 12, 193);
+
+        // Bottom dual unit-1 bridge
+        const ly = H * 0.70;
+        const cw = (cost / barMax) * bw;
+        const pw = ((sale - cost) / barMax) * bw;
+        ctx.fillStyle = teal; ctx.fillRect(bx, ly, cw, 22);
+        ctx.fillStyle = red; ctx.fillRect(bx + cw, ly, pw, 22);
+        drawBrace(ctx, bx, bx + cw, ly - 6, -1, teal, '进价“1” (' + cost + '元)');
+        drawBrace(ctx, bx + cw, bx + cw + pw, ly - 6, -1, red, '赚' + profit + '%');
+        drawBrace(ctx, bx, bx + cw + pw, ly + 26, 1, amber, '成交售价 = 进价 × (1 + ' + profit + '%) = ' + sale + '元');
+
+        readout.innerHTML = '<strong>【双单位“1”拆解】</strong><br>先由标价求售价：<code>' + price + ' × ' + disc + '% = ' + sale + ' 元</code>；<br>再以进价为单位“1”反推：<code>' + sale + ' ÷ (1 + ' + profit + '%) = ' + cost + ' 元</code>。';
+      } else {
+        const a = eng.params.chgA / 100, b = eng.params.chgB / 100;
+        const finalA = +((1 + a) * (1 - a) * 100).toFixed(2);
+        const finalB = +((1 + b) * (1 - b) * 100).toFixed(2);
+        const bx = 130, scale = 3.6;
+        const curA = p < 0.5 ? 100 + (a * 100) * (p * 2) : (1 + a) * 100 - ((1 + a) * a * 100) * ((p - 0.5) * 2);
+        const curB = p < 0.5 ? 100 + (b * 100) * (p * 2) : (1 + b) * 100 - ((1 + b) * b * 100) * ((p - 0.5) * 2);
+
+        drawRoundedRect(ctx, bx, 70, 100 * scale, 30, 6, muted, null);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = 'bold 13px "Microsoft YaHei"';
+        ctx.fillText('原价基准：100%', bx + 10, 90);
+
+        drawRoundedRect(ctx, bx, 118, curA * scale, 32, 6, teal, null);
+        ctx.fillText('甲店（先涨' + eng.params.chgA + '%再降' + eng.params.chgA + '%）→ ' + curA.toFixed(2) + '%', bx + 10, 139);
+
+        drawRoundedRect(ctx, bx, 168, curB * scale, 32, 6, amber, null);
+        ctx.fillText('乙店（先涨' + eng.params.chgB + '%再降' + eng.params.chgB + '%）→ ' + curB.toFixed(2) + '%', bx + 10, 189);
+
+        ctx.strokeStyle = red; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(bx + 100 * scale, 58); ctx.lineTo(bx + 100 * scale, 215); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = fg; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('为什么先涨后降回不到原价？因为降价是在“涨高后的大基数”上打折！', 70, H * 0.67);
+        ctx.fillStyle = teal;
+        ctx.fillText('甲店终价 = 1 × (1+' + eng.params.chgA + '%) × (1-' + eng.params.chgA + '%) = ' + finalA + '% （比原价低 ' + (100 - finalA).toFixed(2) + '%）', 70, H * 0.76);
+        ctx.fillStyle = amber;
+        ctx.fillText('乙店终价 = 1 × (1+' + eng.params.chgB + '%) × (1-' + eng.params.chgB + '%) = ' + finalB + '% （折腾幅度越大，跌得越多！）', 70, H * 0.85);
+
+        readout.innerHTML = '<strong>【先涨后降铁律】</strong><br>甲终价 <code>' + finalA + '%</code> vs 乙终价 <code>' + finalB + '%</code>。<br>结论：先涨 x% 再降 x%，现价永远等于原价的 <code>1 - x²</code>，必定低于原价！';
+      }
+    } else if (eng.id === 'bsd_motion_meet') {
+      if (subId === 'midpoint') {
+        const vA = eng.params.vA, vB = eng.params.vB, t = eng.params.meetT;
+        const dA = vA * t, dB = vB * t, totalD = dA + dB;
+        const midOffset = Math.abs(dA - totalD / 2);
+        const rx = 70, rw = W - 140, ry = 135;
+
+        // Road
+        ctx.strokeStyle = muted; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); ctx.stroke();
+        const midX = rx + rw / 2;
+        ctx.strokeStyle = red; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(midX, 55); ctx.lineTo(midX, H * 0.88); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = red; ctx.textAlign = 'center'; ctx.font = 'bold 13px "Microsoft YaHei"';
+        ctx.fillText('🚩 全程中点 (' + (totalD / 2).toFixed(1) + 'km)', midX, 50);
+
+        const curAX = rx + (dA / totalD) * rw * p;
+        const curBX = rx + rw - (dB / totalD) * rw * p;
+        drawRoundedRect(ctx, curAX - 36, ry - 36, 72, 28, 7, teal, null);
+        ctx.fillStyle = '#fff'; ctx.fillText('🚆甲 ' + vA, curAX, ry - 17);
+        drawRoundedRect(ctx, curBX - 36, ry + 10, 72, 28, 7, amber, null);
+        ctx.fillStyle = '#fff'; ctx.fillText('🚗乙 ' + vB, curBX, ry + 29);
+
+        // Bottom line diagram
+        const ly = H * 0.69;
+        ctx.fillStyle = teal; ctx.fillRect(rx, ly, (dA / totalD) * rw * p, 16);
+        ctx.fillStyle = amber; ctx.fillRect(rx + rw - (dB / totalD) * rw * p, ly + 26, (dB / totalD) * rw * p, 16);
+        if (p > 0.85) {
+          const meetX = rx + (dA / totalD) * rw;
+          drawBrace(ctx, Math.min(midX, meetX), Math.max(midX, meetX), ly - 6, -1, red, '距中点 ' + midOffset.toFixed(1) + 'km');
+        }
+        ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.font = 'bold 13.5px "Microsoft YaHei"';
+        ctx.fillText('⚡ 一眼看穿盲区：快车比半程多走 ' + midOffset.toFixed(1) + 'km，慢车比半程少走 ' + midOffset.toFixed(1) + 'km → 路程差 = 2 × ' + midOffset.toFixed(1) + ' = ' + (midOffset * 2).toFixed(1) + ' km！', rx, H * 0.90);
+
+        readout.innerHTML = '<strong>【中点偏离核心公式】</strong><br>两车路程差 = <code>2 × 离中点距离 = ' + (midOffset * 2).toFixed(1) + ' km</code>；<br>快车路程 = <code>' + dA.toFixed(1) + ' km</code>，慢车路程 = <code>' + dB.toFixed(1) + ' km</code>，全程 = <code>' + totalD.toFixed(1) + ' km</code>。';
+      } else if (subId === 'graph') {
+        const D = eng.params.walkD, t1 = eng.params.tGo, t2 = eng.params.tStay, t3 = eng.params.tBack;
+        const T = t1 + t2 + t3;
+        const curT = T * p;
+        let curDist = 0, phase = '';
+        if (curT <= t1) { curDist = (curT / t1) * D; phase = '去报亭途中'; }
+        else if (curT <= t1 + t2) { curDist = D; phase = '在报亭看报（离家距离不变！）'; }
+        else { curDist = D * (1 - (curT - t1 - t2) / t3); phase = '散步返程回家'; }
+
+        const rx = 90, rw = W - 180, ry = 130;
+        ctx.strokeStyle = muted; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); ctx.stroke();
+        ctx.font = 'bold 14px "Microsoft YaHei"'; ctx.fillStyle = fg; ctx.textAlign = 'center';
+        ctx.fillText('🏠 家 (0m)', rx, ry + 30);
+        ctx.fillText('📰 报亭 (' + D + 'm)', rx + rw, ry + 30);
+        const gx = rx + (curDist / D) * rw;
+        drawRoundedRect(ctx, gx - 48, ry - 42, 96, 30, 8, teal, null);
+        ctx.fillStyle = '#fff'; ctx.fillText('👵 ' + Math.round(curDist) + 'm', gx, ry - 22);
+        ctx.fillStyle = amber; ctx.fillText('当前状态（t=' + curT.toFixed(1) + '分）：' + phase, W / 2, 55);
+
+        // Bottom s-t graph
+        const gx0 = 100, gy0 = H * 0.90, gw = W - 180, gh = 130;
+        ctx.strokeStyle = fg; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh); ctx.lineTo(gx0, gy0); ctx.lineTo(gx0 + gw, gy0); ctx.stroke();
+        ctx.fillStyle = muted; ctx.font = '12px "Microsoft YaHei"';
+        ctx.fillText('0分', gx0, gy0 + 18);
+        ctx.fillText(t1 + '分', gx0 + (t1 / T) * gw, gy0 + 18);
+        ctx.fillText((t1 + t2) + '分', gx0 + ((t1 + t2) / T) * gw, gy0 + 18);
+        ctx.fillText(T + '分', gx0 + gw, gy0 + 18);
+        ctx.fillText(D + 'm', gx0 - 32, gy0 - gh + 10);
+
+        ctx.strokeStyle = teal; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(gx0, gy0);
+        const xP1 = gx0 + (t1 / T) * gw, xP2 = gx0 + ((t1 + t2) / T) * gw, xP3 = gx0 + gw;
+        const curX = gx0 + (curT / T) * gw, curY = gy0 - (curDist / D) * (gh - 15);
+        if (curT <= t1) { ctx.lineTo(curX, curY); }
+        else if (curT <= t1 + t2) { ctx.lineTo(xP1, gy0 - (gh - 15)); ctx.lineTo(curX, curY); }
+        else { ctx.lineTo(xP1, gy0 - (gh - 15)); ctx.lineTo(xP2, gy0 - (gh - 15)); ctx.lineTo(curX, curY); }
+        ctx.stroke();
+        ctx.fillStyle = red; ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2); ctx.fill();
+
+        readout.innerHTML = '<strong>【看图找关系三要素】</strong><br>去程速度 = <code>' + (D / t1).toFixed(1) + ' 米/分</code>（斜向上）；<br>看报 <code>' + t2 + ' 分</code> 速度为 <code>0</code>（水平线段）；返程速度 = <code>' + (D / t3).toFixed(1) + ' 米/分</code>（斜向下归零）。';
+      } else {
+        const vA = Math.max(eng.params.vB + 5, eng.params.vA), vB = eng.params.vB, lead = eng.params.leadDist;
+        const catchT = lead / (vA - vB);
+        const totalD = vA * catchT;
+        const rx = 70, rw = W - 140, ry = 135;
+        ctx.strokeStyle = muted; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); ctx.stroke();
+        const xA = rx + rw * p;
+        const xB = rx + (lead / totalD) * rw + ((vB * catchT) / totalD) * rw * p;
+        drawRoundedRect(ctx, xA - 36, ry - 34, 72, 26, 6, teal, null);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 12px "Microsoft YaHei"';
+        ctx.fillText('快车 ' + vA, xA, ry - 16);
+        drawRoundedRect(ctx, xB - 36, ry + 10, 72, 26, 6, amber, null);
+        ctx.fillText('慢车 ' + vB, xB, ry + 28);
+
+        const ly = H * 0.70;
+        ctx.fillStyle = red; ctx.fillRect(rx, ly + 26, (lead / totalD) * rw, 14);
+        ctx.fillStyle = amber; ctx.fillRect(rx + (lead / totalD) * rw, ly + 26, ((vB * catchT) / totalD) * rw * p, 14);
+        ctx.fillStyle = teal; ctx.fillRect(rx, ly, rw * p, 14);
+        drawBrace(ctx, rx, rx + (lead / totalD) * rw, ly + 44, 1, red, '追及路程差 ' + lead + 'km');
+
+        readout.innerHTML = '<strong>【同向追及公式】</strong><br>每小时缩小差距 <code>' + vA + ' - ' + vB + ' = ' + (vA - vB) + ' km</code>；<br>追及时间 = <code>' + lead + ' ÷ ' + (vA - vB) + ' = ' + catchT.toFixed(2) + ' 小时</code>。';
+      }
+    } else if (eng.id === 'bsd_cylinder_cone') {
+      if (subId === 'cut_compare') {
+        const r = eng.params.r, segs = eng.params.segments, cutLen = eng.params.cutLen;
+        const cuts = segs - 1, addedFaces = cuts * 2;
+        const addedArea = +(addedFaces * 3.14 * r * r).toFixed(2);
+        const lostSide = +(2 * 3.14 * r * cutLen).toFixed(2);
+
+        // Top-left: Sawing into N segments (strictly bounded within left 48% of canvas)
+        ctx.fillStyle = fg; ctx.font = 'bold 12.5px "Microsoft YaHei"'; ctx.textAlign = 'left';
+        ctx.fillText('A. 横锯成 ' + segs + ' 段（切' + cuts + '刀→多' + addedFaces + '个红底面）', 26, 52, W * 0.48);
+        const maxSpan = W * 0.44;
+        const gapUnit = Math.min(14, (maxSpan * 0.28) / Math.max(1, cuts));
+        const segW = (maxSpan - cuts * gapUnit) / segs;
+        for (let i = 0; i < segs; i++) {
+          const gap = i * (gapUnit * p);
+          const sx = 32 + i * segW + gap;
+          drawRoundedRect(ctx, sx, 86, Math.max(14, segW - 4), 68, 5, dark ? '#134e4a' : '#99f6e4', teal);
+          if (i > 0 && p > 0.15) {
+            ctx.fillStyle = red;
+            ctx.beginPath(); ctx.ellipse(sx, 120, 6, 33, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(sx - 4 - gapUnit * p, 120, 6, 33, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Top-right: Trimming length (strictly bounded in right half)
+        const rx0 = W * 0.54;
+        ctx.fillStyle = fg;
+        ctx.fillText('B. 横截缩短 ' + cutLen + 'dm（底面平移，只少一圈侧皮!）', rx0, 52, W - rx0 - 16);
+        drawRoundedRect(ctx, rx0, 86, 125, 68, 6, dark ? '#134e4a' : '#99f6e4', teal);
+        const peelX = rx0 + 132 + 26 * p;
+        drawRoundedRect(ctx, peelX, 86 - 12 * p, 48, 68, 6, dark ? '#451a03' : '#fde68a', amber);
+        ctx.fillStyle = teal;
+        ctx.beginPath(); ctx.ellipse(rx0 + 125, 120, 8, 33, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Bottom comparison cards with explicit maxWidth per card
+        const by = H * 0.60, cardW = W * 0.455;
+        drawRoundedRect(ctx, 24, by, cardW, 134, 10, dark ? '#273549' : '#fef2f2', red);
+        ctx.fillStyle = red; ctx.font = 'bold 13.5px "Microsoft YaHei"';
+        ctx.fillText('🔪 锯段模型（一刀两断增底面）', 38, by + 28, cardW - 24);
+        ctx.fillStyle = fg; ctx.font = '12.5px "Microsoft YaHei"';
+        ctx.fillText('• 锯成 ' + segs + ' 段 = 切 ' + cuts + ' 刀 = 多 ' + addedFaces + ' 个圆底面', 38, by + 56, cardW - 24);
+        ctx.fillText('• 单底面积 πr² = 3.14×' + r + '² = ' + (3.14 * r * r).toFixed(2) + ' cm²', 38, by + 82, cardW - 24);
+        ctx.fillText('• 共增表面积 = ' + addedArea + ' cm² (与原长无关)', 38, by + 108, cardW - 24);
+
+        const rxCard = W * 0.515;
+        drawRoundedRect(ctx, rxCard, by, cardW, 134, 10, dark ? '#273549' : '#fffbeb', amber);
+        ctx.fillStyle = amber; ctx.font = 'bold 13.5px "Microsoft YaHei"';
+        ctx.fillText('✂️ 截短模型（底面平移少侧面）', rxCard + 14, by + 28, cardW - 24);
+        ctx.fillStyle = fg; ctx.font = '12.5px "Microsoft YaHei"';
+        ctx.fillText('• 上下仍是 2 个圆底面，底面积 0 变化！', rxCard + 14, by + 56, cardW - 24);
+        ctx.fillText('• 剥下侧皮 = 长 2πr、宽 ' + cutLen + ' 的长方形', rxCard + 14, by + 82, cardW - 24);
+        ctx.fillText('• 减少侧面积 = 2×3.14×' + r + '×' + cutLen + ' = ' + lostSide + ' dm²', rxCard + 14, by + 108, cardW - 24);
+
+        readout.innerHTML = '<strong>【切拼辨析口诀】</strong><br>锯成 <code>' + segs + '</code> 段多 <code>' + addedFaces + '</code> 底面（<code>+' + addedArea + '</code>）；<br>截短一截少侧面（<code>-' + lostSide + '</code>），可反求周长与半径！';
+      } else if (subId === 'submerge') {
+        const R = eng.params.tankR, dh = eng.params.dropH;
+        const vol = +(3.14 * R * R * dh).toFixed(1);
+        const tx = 130, ty = 48, tw = 190, th = 160;
+        ctx.strokeStyle = teal; ctx.lineWidth = 3;
+        ctx.strokeRect(tx, ty, tw, th);
+        const waterDropPx = 36 * p;
+        ctx.fillStyle = dark ? 'rgba(56,189,248,0.38)' : 'rgba(14,165,233,0.28)';
+        ctx.fillRect(tx + 2, ty + 45 + waterDropPx, tw - 4, th - 47 - waterDropPx);
+        ctx.strokeStyle = red; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(tx, ty + 45); ctx.lineTo(tx + tw + 60, ty + 45); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = red; ctx.font = 'bold 12.5px "Microsoft YaHei"';
+        ctx.fillText('原水位线（下降 Δh=' + dh + 'cm）', tx + tw + 10, ty + 42);
+
+        // Rock lifting out
+        const rockY = ty + 115 - 95 * p;
+        drawRoundedRect(ctx, tx + 65, rockY, 60, 42, 14, amber, fg);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        ctx.fillText('🪨假山', tx + 95, rockY + 26);
+
+        // Bottom formula & 3-cones equivalence
+        ctx.textAlign = 'left'; ctx.fillStyle = fg; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('💡 阿基米德等积转化：奇形怪状的假山体积 ＝ 下降那一层规则圆柱水柱的体积！', 60, H * 0.65);
+        drawRoundedRect(ctx, 60, H * 0.71, W - 120, 82, 10, dark ? '#273549' : '#ecfdf5', teal);
+        ctx.fillStyle = teal;
+        ctx.fillText('鱼缸底面积 S = 3.14 × ' + R + '² = ' + (3.14 * R * R).toFixed(1) + ' cm²', 82, H * 0.78);
+        ctx.fillStyle = amber;
+        ctx.fillText('假山体积 V = S × Δh = ' + (3.14 * R * R).toFixed(1) + ' × ' + dh + ' = ' + vol + ' cm³ （合 ' + (vol / 1000).toFixed(3) + ' dm³）', 82, H * 0.85);
+
+        readout.innerHTML = '<strong>【排水法核心等量】</strong><br><code>V物体 = S容器底 × Δh = 3.14 × ' + R + '² × ' + dh + ' = ' + vol + ' cm³</code>。';
+      } else {
+        const r = eng.params.r, h = eng.params.h;
+        const cylV = +(3.14 * r * r * h).toFixed(2);
+        const coneV = +(cylV / 3).toFixed(2);
+        const sweep = p * Math.PI * 2;
+        const cx1 = W * 0.28, cx2 = W * 0.72, cy = 135;
+
+        // Axis & sweeping rectangle -> cylinder
+        ctx.strokeStyle = red; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cx1, 50); ctx.lineTo(cx1, 210); ctx.stroke();
+        ctx.fillStyle = teal;
+        ctx.fillRect(cx1, 70, r * 11, h * 6.5);
+        ctx.strokeStyle = teal;
+        ctx.beginPath(); ctx.ellipse(cx1, 70, r * 11 * p, 14 * p, 0, 0, sweep); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx1, 70 + h * 6.5, r * 11 * p, 14 * p, 0, 0, sweep); ctx.stroke();
+        ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.font = 'bold 13px "Microsoft YaHei"';
+        ctx.fillText('长方形绕高旋转 → 圆柱', cx1, 230);
+
+        // Sweeping right triangle -> cone
+        ctx.strokeStyle = red;
+        ctx.beginPath(); ctx.moveTo(cx2, 50); ctx.lineTo(cx2, 210); ctx.stroke();
+        ctx.fillStyle = amber;
+        ctx.beginPath(); ctx.moveTo(cx2, 70); ctx.lineTo(cx2 + r * 11, 70 + h * 6.5); ctx.lineTo(cx2, 70 + h * 6.5); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = amber;
+        ctx.beginPath(); ctx.ellipse(cx2, 70 + h * 6.5, r * 11 * p, 14 * p, 0, 0, sweep); ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.fillText('直角三角形绕直角边转 → 圆锥', cx2, 230);
+
+        ctx.textAlign = 'left'; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('📐 旋转对应法则：【贴住不动的那条边 = 高 h】，【垂直甩出去的那条边 = 底面半径 r】！', 60, H * 0.66);
+        ctx.fillStyle = teal;
+        ctx.fillText('• 等底等高圆柱体积 V柱 = πr²h = 3.14 × ' + r + '² × ' + h + ' = ' + cylV + ' cm³', 60, H * 0.76);
+        ctx.fillStyle = amber;
+        ctx.fillText('• 等底等高圆锥体积 V锥 = (1/3)πr²h = ' + coneV + ' cm³ （正好是圆柱的 1/3！）', 60, H * 0.85);
+
+        readout.innerHTML = '<strong>【面的旋转记忆锚点】</strong><br>以哪条边为轴，哪条边就是<strong>高 (' + h + 'cm)</strong>；另一条边就是<strong>半径 (' + r + 'cm)</strong>！<br><code>V柱 = ' + cylV + ' cm³</code>，<code>V锥 = ' + coneV + ' cm³</code>。';
+      }
+    } else if (eng.id === 'bsd_ratio_scale') {
+      if (subId === 'cuboid_edge') {
+        const sum = eng.params.edgeSum, a = eng.params.ra, b = eng.params.rb, c = eng.params.rc;
+        const oneGroup = sum / 4;
+        const unit = oneGroup / (a + b + c);
+        const L = +(unit * a).toFixed(2), Wd = +(unit * b).toFixed(2), Ht = +(unit * c).toFixed(2);
+        const vol = +(L * Wd * Ht).toFixed(1);
+
+        // 4 groups of edges unfolding
+        for (let g = 0; g < 4; g++) {
+          const gy = 52 + g * 42;
+          ctx.fillStyle = muted; ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'left';
+          ctx.fillText('第' + (g + 1) + '组(长+宽+高):', 55, gy + 18);
+          const scale = 280 / (a + b + c);
+          ctx.fillStyle = teal; ctx.fillRect(175, gy, a * scale * p, 22);
+          ctx.fillStyle = amber; ctx.fillRect(175 + a * scale * p, gy, b * scale * p, 22);
+          ctx.fillStyle = blue; ctx.fillRect(175 + (a + b) * scale * p, gy, c * scale * p, 22);
+          ctx.fillStyle = fg; ctx.fillText('= ' + oneGroup + ' cm', 475, gy + 17);
+        }
+
+        ctx.fillStyle = fg; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('🔑 破除头号错因：12条棱 = 4组(长+宽+高)，按比分配前必须先 144 ÷ 4！', 55, H * 0.65);
+        ctx.fillStyle = teal;
+        ctx.fillText('一组和 = ' + sum + ' ÷ 4 = ' + oneGroup + ' cm  |  共 ' + a + '+' + b + '+' + c + ' = ' + (a + b + c) + ' 份，每份 = ' + unit.toFixed(2) + ' cm', 55, H * 0.75);
+        ctx.fillStyle = amber;
+        ctx.fillText('长 = ' + L + ' cm，宽 = ' + Wd + ' cm，高 = ' + Ht + ' cm  →  体积 V = ' + vol + ' cm³', 55, H * 0.85);
+
+        readout.innerHTML = '<strong>【棱长和必除4铁律】</strong><br>一组长宽高 = <code>' + sum + ' ÷ 4 = ' + oneGroup + ' cm</code>；<br>长<code>' + L + '</code> × 宽<code>' + Wd + '</code> × 高<code>' + Ht + '</code> = <code>' + vol + ' cm³</code>。';
+      } else if (subId === 'diff_ratio') {
+        const a = eng.params.ra, b = eng.params.rb, diff = eng.params.diffBooks;
+        const diffParts = Math.max(1, Math.abs(a - b));
+        const perPart = +(diff / diffParts).toFixed(2);
+        const total = +(perPart * (a + b)).toFixed(1);
+
+        const ux = 110, uw = 42;
+        for (let i = 0; i < a; i++) drawRoundedRect(ctx, ux + i * (uw + 5), 75, uw, 36, 6, teal, null);
+        for (let i = 0; i < b; i++) drawRoundedRect(ctx, ux + i * (uw + 5), 135, uw, 36, 6, amber, null);
+        ctx.fillStyle = fg; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'right';
+        ctx.fillText('甲 (' + a + '份)', ux - 12, 98);
+        ctx.fillText('乙 (' + b + '份)', ux - 12, 158);
+
+        const minP = Math.min(a, b), maxP = Math.max(a, b);
+        if (maxP > minP) {
+          drawBrace(ctx, ux + minP * (uw + 5), ux + maxP * (uw + 5) - 5, 180, 1, red, '相差 ' + diffParts + ' 份 = ' + diff + ' 本');
+        }
+        ctx.textAlign = 'left'; ctx.fillStyle = fg; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('📌 份数法三步秒杀：1份量 = ' + diff + ' ÷ |' + a + '-' + b + '| = ' + perPart + ' 本 → 总共 ' + (a + b) + ' 份 = ' + total + ' 本！', 65, H * 0.74);
+
+        readout.innerHTML = '<strong>【按比分配求总量】</strong><br>每份 = <code>' + perPart + ' 本</code>，甲 <code>' + (perPart * a).toFixed(1) + ' 本</code>，乙 <code>' + (perPart * b).toFixed(1) + ' 本</code>，共 <code>' + total + ' 本</code>。';
+      } else {
+        const k = eng.params.scaleK, w0 = eng.params.ra, h0 = eng.params.rb;
+        const cell = 18;
+        ctx.fillStyle = teal;
+        ctx.fillRect(80, 90, w0 * cell, h0 * cell);
+        ctx.fillStyle = fg; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'left';
+        ctx.fillText('原图：' + w0 + '×' + h0 + ' (面积 ' + (w0 * h0) + ' 格)', 80, 78);
+
+        const curK = 1 + (k - 1) * p;
+        const bx = 290, by = 60;
+        drawRoundedRect(ctx, bx, by, w0 * cell * curK, h0 * cell * curK, 2, dark ? '#134e4a' : '#ccfbf1', teal);
+        if (p > 0.8) {
+          ctx.strokeStyle = amber; ctx.lineWidth = 1.5;
+          for (let i = 0; i < k; i++) {
+            for (let j = 0; j < k; j++) {
+              ctx.strokeRect(bx + i * w0 * cell, by + j * h0 * cell, w0 * cell, h0 * cell);
+            }
+          }
+        }
+        ctx.fillStyle = fg; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('🔍 按 ' + k + ' : 1 放大后：边长扩大 ' + k + ' 倍，里面能铺满 ' + k + '×' + k + ' = ' + (k * k) + ' 个原图形！', 65, H * 0.72);
+        ctx.fillStyle = amber;
+        ctx.fillText('结论：长度比 = ' + k + ' : 1，周长比 = ' + k + ' : 1，而【面积比 = ' + (k * k) + ' : 1】！', 65, H * 0.82);
+
+        readout.innerHTML = '<strong>【比例尺放缩面积定律】</strong><br>图形按 <code>' + k + ':1</code> 放大，边长×<code>' + k + '</code>，面积扩大为原来的 <code>' + k + '² = ' + (k * k) + ' 倍</code>！';
+      }
+    } else if (eng.id === 'bsd_work_coop') {
+      const dA = eng.params.daysA, dB = eng.params.daysB, leave = eng.params.leaveA;
+      const soloBWork = Math.min(0.95, leave / dB);
+      const remWork = 1 - soloBWork;
+      const coopDays = +(remWork / (1 / dA + 1 / dB)).toFixed(2);
+      const totalDays = +(coopDays + leave).toFixed(2);
+
+      const bx = 75, bw = W - 150, by = 105;
+      drawRoundedRect(ctx, bx, by, bw, 46, 10, dark ? '#334155' : '#e2e8f0', fg);
+      const wSolo = bw * soloBWork * Math.min(1, p * 2);
+      const wCoop = bw * remWork * Math.max(0, (p - 0.35) / 0.65);
+      ctx.fillStyle = amber;
+      ctx.fillRect(bx + 2, by + 2, wSolo, 42);
+      ctx.fillStyle = teal;
+      ctx.fillRect(bx + 2 + bw * soloBWork, by + 2, Math.max(0, wCoop - 4), 42);
+
+      drawBrace(ctx, bx, bx + bw * soloBWork, by - 8, -1, amber, '甲请假' + leave + '天：乙独做 ' + leave + '/' + dB);
+      drawBrace(ctx, bx + bw * soloBWork, bx + bw, by + 52, 1, teal, '剩余由甲乙合做 ' + coopDays + ' 天（即甲实际出勤天数！）');
+
+      ctx.fillStyle = fg; ctx.font = 'bold 14px "Microsoft YaHei"'; ctx.textAlign = 'left';
+      ctx.fillText('🛠️ 拆段思维：把乙在甲请假期间单干的 ' + leave + '/' + dB + ' 先抠掉，剩下的两队齐心平推！', 75, H * 0.70);
+      ctx.fillStyle = teal;
+      ctx.fillText('甲实际干了 ' + coopDays + ' 天  |  乙全程未休干了 ' + totalDays + ' 天（总工期）', 75, H * 0.81);
+
+      readout.innerHTML = '<strong>【工程请假拆段法】</strong><br>乙单干完成 <code>' + leave + '/' + dB + '</code>；<br>甲实际工作（合做）天数 = <code>(1 - ' + leave + '/' + dB + ') ÷ (1/' + dA + ' + 1/' + dB + ') = ' + coopDays + ' 天</code>。';
+    } else {
+      if (subId === 'sprinkler') {
+        const s = eng.params.side, r = s / 2;
+        const sqA = s * s, cirA = +(3.14 * r * r).toFixed(2), cornerA = +(sqA - cirA).toFixed(2);
+        const cx = W * 0.30, cy = 132, boxSz = 156;
+        ctx.fillStyle = amber;
+        ctx.fillRect(cx - boxSz / 2, cy - boxSz / 2, boxSz, boxSz);
+        ctx.fillStyle = teal;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, boxSz / 2, 0, Math.PI * 2 * p);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        const ang = Math.PI * 2 * p;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * boxSz / 2, cy + Math.sin(ang) * boxSz / 2); ctx.stroke();
+
+        ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('🚿 自动喷头旋转一圈：', W * 0.50, 90);
+        ctx.fillText('正方形边长 = ' + s + 'm → 喷灌最大半径 r = ' + r + 'm', W * 0.50, 122);
+        ctx.fillStyle = amber;
+        ctx.fillText('琥珀色四角 = 水枪够不着的人工浇灌区！', W * 0.50, 154);
+
+        ctx.fillStyle = fg;
+        ctx.fillText('📐 面积相减模型：S四角 = S正方形 - S圆 = ' + s + '² - 3.14×' + r + '² = ' + sqA + ' - ' + cirA + ' = ' + cornerA + ' m²', 65, H * 0.74);
+        readout.innerHTML = '<strong>【外方内圆喷灌模型】</strong><br><code>S人工四角 = ' + sqA + ' - ' + cirA + ' = ' + cornerA + ' 平方米</code>（恒占正方形的 21.5%）。';
+      } else if (subId === 'ring') {
+        const d = eng.params.ringD, w = eng.params.roadW;
+        const r = d / 2, R = r + w;
+        const area = +(3.14 * (R * R - r * r)).toFixed(2);
+        const cx = W * 0.30, cy = 132;
+        ctx.fillStyle = amber;
+        ctx.beginPath(); ctx.arc(cx, cy, 78, 0, Math.PI * 2 * p); ctx.lineTo(cx, cy); ctx.fill();
+        ctx.fillStyle = teal;
+        ctx.beginPath(); ctx.arc(cx, cy, 78 * (r / R), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('内圆半径 r = ' + d + ' ÷ 2 = ' + r + ' m', W * 0.50, 95);
+        ctx.fillText('外圆半径 R = r + 路宽 = ' + r + ' + ' + w + ' = ' + R + ' m', W * 0.50, 130);
+        ctx.fillStyle = amber;
+        ctx.fillText('圆环路面积 S = 3.14 × (' + R + '² - ' + r + '²) = ' + area + ' m²', 65, H * 0.74);
+        readout.innerHTML = '<strong>【圆环小路公式】</strong><br>先求内半径 <code>r=' + r + 'm</code>，外半径 <code>R=' + R + 'm</code>；<br><code>S环 = 3.14×(' + (R * R) + '-' + (r * r) + ') = ' + area + ' m²</code>（切忌算成 3.14×路宽²！）。';
+      } else {
+        const r = eng.params.handLen, mins = eng.params.mins;
+        const frac = (mins / 60) * p;
+        const arcLen = +(2 * 3.14 * r * (mins / 60)).toFixed(2);
+        const secArea = +(3.14 * r * r * (mins / 60)).toFixed(2);
+        const cx = W * 0.30, cy = 132, rad = 76;
+        ctx.strokeStyle = muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = dark ? 'rgba(45,212,191,0.35)' : 'rgba(15,118,110,0.25)';
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = red; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); ctx.stroke();
+
+        ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.font = 'bold 14px "Microsoft YaHei"';
+        ctx.fillText('🕒 分针长 = 圆半径 r = ' + r + ' cm', W * 0.50, 95);
+        ctx.fillText('走过 ' + mins + ' 分钟 = 占一整圈(60分)的 ' + mins + '/60', W * 0.50, 130);
+        ctx.fillStyle = red;
+        ctx.fillText('• 针尖走过路程（红弧长）= 2×3.14×' + r + '×(' + mins + '/60) = ' + arcLen + ' cm', 65, H * 0.72);
+        ctx.fillStyle = teal;
+        ctx.fillText('• 分针扫过面积（绿扇形）= 3.14×' + r + '²×(' + mins + '/60) = ' + secArea + ' cm²', 65, H * 0.82);
+        readout.innerHTML = '<strong>【钟面指针双问区分】</strong><br>“针尖走过路程”求圆周长的 <code>' + mins + '/60</code> = <code>' + arcLen + ' cm</code>；<br>“扫过的面积”求圆面积的 <code>' + mins + '/60</code> = <code>' + secArea + ' cm²</code>。';
+      }
+    }
+  }
+
+  // ==================== TAB 2: CURRICULUM ====================
+  function renderCurriculum() {
+    const grid = document.getElementById('curriculumGrid');
+    grid.innerHTML = '';
+    const list = CURRICULUM_DATA.filter(c => state.gradeFilter === 'all' || c.level === state.gradeFilter);
+    list.forEach(item => {
+      const d = document.createElement('div');
+      d.className = 'hint-box';
+      d.innerHTML = '<span class="badge badge-teal">' + item.grade + '</span>' +
+        '<h4 style="margin:8px 0 4px;">核心章节：</h4><p style="font-size:0.88rem;color:var(--text-muted);">' + item.units + '</p>' +
+        '<h4 style="margin:8px 0 4px;color:var(--primary);">想象力脚手架模型：</h4><p style="font-size:0.9rem;font-weight:600;">' + item.model + '</p>' +
+        '<p style="margin-top:6px;font-size:0.83rem;color:var(--accent);">🔗 小升初衔接：' + item.linkTip + '</p>';
+      grid.appendChild(d);
+    });
+  }
+  document.querySelectorAll('#gradeFilterBar .submode-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      state.gradeFilter = chip.dataset.gf;
+      document.querySelectorAll('#gradeFilterBar .submode-chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderCurriculum();
+    });
+  });
+
+  // ==================== TAB 3: QUESTION BANK (IME-SAFE) ====================
+  function normalizeQuery(str) {
+    return (str || '').toLowerCase()
+      .replace(/圆柱体|圆柱形/g, '圆柱')
+      .replace(/圆锥体|圆锥形/g, '圆锥')
+      .replace(/百分比|百分率/g, '百分数')
+      .replace(/合做|合作|合修/g, '合')
+      .trim();
+  }
+  function matchQuestion(q, queryStr) {
+    if (!queryStr) return true;
+    const hay = normalizeQuery([q.id, q.title, q.stem, q.solArith, q.solEq, q.pitfall, q.diff, q.sourceTitle].join(' '));
+    const tokens = normalizeQuery(queryStr).split(/\s+/).filter(Boolean);
+    return tokens.every(tk => hay.indexOf(tk) !== -1);
+  }
+
+  function renderQuestionBank() {
+    const container = document.getElementById('questionListContainer');
+    const banner = document.getElementById('qFallbackBanner');
+    const filtered = QUESTIONS.filter(q => {
+      if (state.onlyStar && !userStore.starred[q.id]) return false;
+      if (state.qCat !== 'all' && q.cat !== state.qCat) return false;
+      if (state.qDiff !== 'all' && q.diff !== state.qDiff) return false;
+      return matchQuestion(q, state.qSearch);
+    });
+
+    if (filtered.length === 0 && state.qSearch) {
+      const globalHits = QUESTIONS.filter(q => matchQuestion(q, state.qSearch));
+      if (globalHits.length > 0) {
+        banner.style.display = 'block';
+        banner.innerHTML = '当前分类筛选下无结果，但在全库中找到 <strong>' + globalHits.length + '</strong> 道匹配题目！ <button id="btnClearSubFilter" class="btn btn-primary" type="button" style="margin-left:8px;padding:3px 10px;">一键跨分类查看全部匹配</button>';
+        banner.querySelector('#btnClearSubFilter').addEventListener('click', () => {
+          state.qCat = 'all';
+          state.qDiff = 'all';
+          state.onlyStar = false;
+          document.getElementById('qCatSelect').value = 'all';
+          document.getElementById('qDiffSelect').value = 'all';
+          renderQuestionBank();
+        });
+      } else {
+        banner.style.display = 'none';
+      }
+    } else {
+      banner.style.display = 'none';
+    }
+
+    container.innerHTML = '';
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="hint-box">未找到符合筛选条件的题目，请尝试缩短关键词或重置筛选分类。</div>';
+      return;
+    }
+
+    filtered.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      const isSolved = !!userStore.solved[q.id];
+      const isStar = !!userStore.starred[q.id];
+      card.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div>' +
+            '<span class="badge badge-teal">' + q.id + '</span>' +
+            '<span class="badge badge-amber">' + q.diff + '</span>' +
+            (isSolved ? '<span class="badge badge-green">✓ 已掌握</span>' : '') +
+            '<strong>' + q.title + '</strong>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button class="btn btn-primary btn-sim" type="button">🎬 送入动画仿真台</button>' +
+            '<button class="btn btn-star" type="button">' + (isStar ? '⭐ 已收藏' : '☆ 收藏易错') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">核实题源：<a href="' + q.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + q.sourceTitle + '</a></div>' +
+        '<div class="q-stem">' + q.stem + '</div>' +
+        '<div class="ans-row">' +
+          '<input type="text" class="ans-input" placeholder="输入得数验证...">' +
+          '<span style="font-size:0.88rem;color:var(--text-muted);">单位：' + q.unitText + '</span>' +
+          '<button class="btn btn-check" type="button">✔ 提交验算</button>' +
+          '<button class="btn btn-hint" type="button">💡 渐进锦囊 (0/3)</button>' +
+          '<button class="btn btn-sol" type="button">📖 展开一题双解与防坑</button>' +
+          '<span class="check-feedback" style="font-weight:700;font-size:0.9rem;"></span>' +
+        '</div>' +
+        '<div class="hint-area" style="display:none;"></div>' +
+        '<div class="sol-area" style="display:none;"></div>';
+
+      card.querySelector('.btn-sim').addEventListener('click', () => loadQuestionIntoSim(q));
+      card.querySelector('.btn-star').addEventListener('click', function() {
+        userStore.starred[q.id] = !userStore.starred[q.id];
+        saveStore();
+        this.textContent = userStore.starred[q.id] ? '⭐ 已收藏' : '☆ 收藏易错';
+      });
+
+      let hintLv = 0;
+      const hintArea = card.querySelector('.hint-area');
+      card.querySelector('.btn-hint').addEventListener('click', function() {
+        hintLv = (hintLv % 3) + 1;
+        this.textContent = '💡 渐进锦囊 (' + hintLv + '/3)';
+        hintArea.style.display = 'block';
+        hintArea.innerHTML = '<div class="hint-box">' +
+          q.hints.slice(0, hintLv).map((h, idx) => '<div style="margin-bottom:4px;"><strong>锦囊 ' + (idx + 1) + '：</strong>' + h + '</div>').join('') +
+          '</div>';
+      });
+
+      const solArea = card.querySelector('.sol-area');
+      card.querySelector('.btn-sol').addEventListener('click', function() {
+        const open = solArea.style.display === 'block';
+        solArea.style.display = open ? 'none' : 'block';
+        this.textContent = open ? '📖 展开一题双解与防坑' : '🔼 收起解析';
+        if (!open) {
+          solArea.innerHTML = '<div class="sol-box">' +
+            '<div style="margin-bottom:6px;"><span class="badge badge-teal">标准答案</span> <strong>' + q.answer + ' ' + q.unitText + '</strong></div>' +
+            '<div style="margin-bottom:6px;"><strong>【解法一：数形画图 / 算术法】</strong> ' + q.solArith + '</div>' +
+            '<div><strong>【解法二：北师大版简易方程 / 比例法】</strong> ' + q.solEq + '</div>' +
+            '<div class="pitfall-box">⚠️ 老师敲黑板·易错警示：' + q.pitfall + '</div>' +
+          '</div>';
+        }
+      });
+
+      const inp = card.querySelector('.ans-input');
+      const fb = card.querySelector('.check-feedback');
+      card.querySelector('.btn-check').addEventListener('click', () => {
+        const raw = inp.value.trim();
+        if (!raw) { fb.style.color = 'var(--accent)'; fb.textContent = '请先填入你的计算得数哦！'; return; }
+        let num = parseFloat(raw);
+        if (raw.indexOf('/') > 0) {
+          const parts = raw.split('/');
+          if (parts.length === 2 && parseFloat(parts[1]) !== 0) num = parseFloat(parts[0]) / parseFloat(parts[1]);
+        }
+        const okAlt = q.altAnswers && q.altAnswers.includes(raw);
+        const okNum = !isNaN(num) && Math.abs(num - q.answer) <= 0.06;
+        if (okAlt || okNum) {
+          playTone('ok');
+          fb.style.color = 'var(--success)';
+          fb.textContent = '🎉 回答正确！太棒了！';
+          userStore.solved[q.id] = true;
+          saveStore();
+        } else {
+          playTone('err');
+          fb.style.color = 'var(--danger)';
+          fb.textContent = '🤔 再想想！可点“渐进锦囊”或“送入动画仿真台”观察画面。';
+        }
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  const qSearchEl = document.getElementById('qSearchInput');
+  qSearchEl.addEventListener('compositionstart', () => { state.isComposing = true; });
+  qSearchEl.addEventListener('compositionend', function() {
+    state.isComposing = false;
+    state.qSearch = this.value;
+    renderQuestionBank();
+  });
+  qSearchEl.addEventListener('input', function() {
+    if (state.isComposing) return;
+    state.qSearch = this.value;
+    renderQuestionBank();
+  });
+  document.getElementById('qCatSelect').addEventListener('change', function() { state.qCat = this.value; renderQuestionBank(); });
+  document.getElementById('qDiffSelect').addEventListener('change', function() { state.qDiff = this.value; renderQuestionBank(); });
+  document.getElementById('btnOnlyStar').addEventListener('click', function() {
+    state.onlyStar = !state.onlyStar;
+    this.classList.toggle('btn-primary', state.onlyStar);
+    renderQuestionBank();
+  });
+
+  // ==================== TAB 4: 3-STEP DRILLS ====================
+  function renderDrill() {
+    const d = DRILLS[state.drillIdx];
+    const st = state.drillStepState;
+    document.getElementById('drillScoreBadge').textContent = '🌟 闯关积分：' + userStore.drillScore + ' 分 · 连对 ' + userStore.drillStreak + ' 题';
+    const box = document.getElementById('drillStageContainer');
+    box.innerHTML =
+      '<div class="hint-box" style="margin-bottom:14px;">' +
+        '<span class="badge badge-teal">第 ' + (state.drillIdx + 1) + ' / ' + DRILLS.length + ' 关</span>' +
+        '<strong style="font-size:1.05rem;">' + d.title + '</strong>' +
+        '<p class="q-stem" style="margin-top:8px;">' + d.stem + '</p>' +
+      '</div>' +
+      '<div class="grid-3">' +
+        '<div class="hint-box" id="dStep1"><h4>' + d.step1Q + '</h4><div style="margin-top:8px;" class="opts"></div></div>' +
+        '<div class="hint-box" id="dStep2" style="opacity:' + (st.s1 === d.step1Ans ? '1' : '0.45') + '"><h4>' + d.step2Q + '</h4><div style="margin-top:8px;" class="opts"></div></div>' +
+        '<div class="hint-box" id="dStep3" style="opacity:' + (st.s2 === d.step2Ans ? '1' : '0.45') + '"><h4>' + d.step3Q + '</h4><div style="margin-top:10px;" class="calc-box"></div></div>' +
+      '</div>';
+
+    const s1Opts = box.querySelector('#dStep1 .opts');
+    d.step1Opts.forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-option' + (st.s1 === idx ? (idx === d.step1Ans ? ' correct' : ' wrong') : '');
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        st.s1 = idx;
+        playTone(idx === d.step1Ans ? 'ok' : 'err');
+        renderDrill();
+      });
+      s1Opts.appendChild(b);
+    });
+
+    const s2Opts = box.querySelector('#dStep2 .opts');
+    d.step2Opts.forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = st.s1 !== d.step1Ans;
+      b.className = 'quiz-option' + (st.s2 === idx ? (idx === d.step2Ans ? ' correct' : ' wrong') : '');
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        st.s2 = idx;
+        playTone(idx === d.step2Ans ? 'ok' : 'err');
+        renderDrill();
+      });
+      s2Opts.appendChild(b);
+    });
+
+    const cBox = box.querySelector('#dStep3 .calc-box');
+    cBox.innerHTML = '<input id="drillFinalInp" class="ans-input" type="text" placeholder="输入最终得数" ' + (st.s2 !== d.step2Ans ? 'disabled' : '') + '>' +
+      ' <button id="btnDrillSub" class="btn btn-primary" type="button" ' + (st.s2 !== d.step2Ans ? 'disabled' : '') + '>提交闯关</button>' +
+      '<div id="drillExplain" style="margin-top:10px;font-size:0.9rem;">' + (st.s3Done ? '<span style="color:var(--success);font-weight:700;">🎉 三步通关成功！</span><br>' + d.explain : '') + '</div>';
+    const subBtn = cBox.querySelector('#btnDrillSub');
+    if (subBtn) {
+      subBtn.addEventListener('click', () => {
+        const val = parseFloat(cBox.querySelector('#drillFinalInp').value);
+        const exp = cBox.querySelector('#drillExplain');
+        if (!isNaN(val) && Math.abs(val - d.step3Ans) <= 0.08) {
+          playTone('ok');
+          if (!st.s3Done) {
+            st.s3Done = true;
+            userStore.drillScore += 25;
+            userStore.drillStreak += 1;
+            saveStore();
+          }
+          renderDrill();
+        } else {
+          playTone('err');
+          userStore.drillStreak = 0;
+          saveStore();
+          exp.innerHTML = '<span style="color:var(--danger);font-weight:700;">得数还差一点点，再检查下计算步骤！</span>';
+        }
+      });
+    }
+  }
+  document.getElementById('btnNextDrill').addEventListener('click', () => {
+    state.drillIdx = (state.drillIdx + 1) % DRILLS.length;
+    state.drillStepState = { s1: null, s2: null, s3Done: false };
+    renderDrill();
+  });
+
+  // ==================== TAB 5: 4-MODE STANDALONE EXPORTER ====================
+  document.querySelectorAll('#exportModeTabs .submode-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.exportMode = btn.dataset.emode;
+      document.querySelectorAll('#exportModeTabs .submode-chip').forEach(b => b.classList.toggle('active', b === btn));
+      renderExporter();
+    });
+  });
+
+  function renderExporter() {
+    const body = document.getElementById('exporterBody');
+    const em = state.exportMode;
+    if (em === 'single_sim') {
+      body.innerHTML = '<label style="font-weight:700;">选择要独立导出的北师大动画仿真引擎：</label><br>' +
+        '<select id="expSimSel" class="btn" style="margin-top:8px;min-width:300px;">' +
+        ENGINES.map(e => '<option value="' + e.id + '"' + (e.id === state.exportSimId ? ' selected' : '') + '>' + e.name + '（' + e.unit + '）</option>').join('') +
+        '</select>';
+      body.querySelector('#expSimSel').addEventListener('change', function() { state.exportSimId = this.value; });
+    } else if (em === 'sim_multi_q') {
+      body.innerHTML =
+        '<div style="margin-bottom:10px;"><label style="font-weight:700;">① 选择主仿真引擎：</label> ' +
+        '<select id="expSimSel2" class="btn">' +
+        ENGINES.map(e => '<option value="' + e.id + '"' + (e.id === state.exportSimId ? ' selected' : '') + '>' + e.name + '</option>').join('') +
+        '</select></div>' +
+        '<div style="margin-bottom:8px;"><label style="font-weight:700;">② 已选配套习题托盘（支持 ◀/▶ 调整课堂讲评顺序）：</label><div id="expTray" style="margin-top:6px;"></div></div>' +
+        '<div><input id="expQFilter" class="search-input" type="text" placeholder="检索要勾选加入学案的真题..." value="' + state.exportSearch + '" style="margin-bottom:8px;width:100%;">' +
+        '<div id="expQChecklist" style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);"></div></div>';
+
+      body.querySelector('#expSimSel2').addEventListener('change', function() { state.exportSimId = this.value; });
+      const renderTrayAndList = () => {
+        const tray = body.querySelector('#expTray');
+        tray.innerHTML = state.exportSelectedQs.length === 0 ? '<span style="color:var(--text-muted);font-size:0.85rem;">尚未勾选习题，请在下方列表勾选</span>' : '';
+        state.exportSelectedQs.forEach((qid, idx) => {
+          const span = document.createElement('span');
+          span.className = 'tray-item';
+          span.innerHTML = '#' + (idx + 1) + ' ' + qid +
+            ' <button type="button" data-act="left" style="border:none;background:none;cursor:pointer;">◀</button>' +
+            '<button type="button" data-act="right" style="border:none;background:none;cursor:pointer;">▶</button>' +
+            '<button type="button" data-act="del" style="border:none;background:none;cursor:pointer;color:var(--danger);">✕</button>';
+          span.querySelector('[data-act="left"]').addEventListener('click', () => {
+            if (idx > 0) { const t = state.exportSelectedQs[idx - 1]; state.exportSelectedQs[idx - 1] = qid; state.exportSelectedQs[idx] = t; renderTrayAndList(); }
+          });
+          span.querySelector('[data-act="right"]').addEventListener('click', () => {
+            if (idx < state.exportSelectedQs.length - 1) { const t = state.exportSelectedQs[idx + 1]; state.exportSelectedQs[idx + 1] = qid; state.exportSelectedQs[idx] = t; renderTrayAndList(); }
+          });
+          span.querySelector('[data-act="del"]').addEventListener('click', () => {
+            state.exportSelectedQs = state.exportSelectedQs.filter(id => id !== qid);
+            renderTrayAndList();
+          });
+          tray.appendChild(span);
+        });
+
+        const cl = body.querySelector('#expQChecklist');
+        cl.innerHTML = '';
+        QUESTIONS.filter(q => matchQuestion(q, state.exportSearch)).forEach(q => {
+          const row = document.createElement('label');
+          row.style.display = 'block';
+          row.style.padding = '4px 0';
+          row.style.cursor = 'pointer';
+          row.style.fontSize = '0.86rem';
+          const checked = state.exportSelectedQs.includes(q.id);
+          row.innerHTML = '<input type="checkbox" ' + (checked ? 'checked' : '') + '> <strong>' + q.id + '</strong> [' + q.diff + '] ' + q.stem.slice(0, 48) + '...';
+          row.querySelector('input').addEventListener('change', function() {
+            if (this.checked && !state.exportSelectedQs.includes(q.id)) state.exportSelectedQs.push(q.id);
+            if (!this.checked) state.exportSelectedQs = state.exportSelectedQs.filter(id => id !== q.id);
+            renderTrayAndList();
+          });
+          cl.appendChild(row);
+        });
+      };
+      let expComp = false;
+      const fInp = body.querySelector('#expQFilter');
+      fInp.addEventListener('compositionstart', () => { expComp = true; });
+      fInp.addEventListener('compositionend', function() { expComp = false; state.exportSearch = this.value; renderTrayAndList(); });
+      fInp.addEventListener('input', function() { if (!expComp) { state.exportSearch = this.value; renderTrayAndList(); } });
+      renderTrayAndList();
+    } else if (em === 'single_q') {
+      body.innerHTML = '<label style="font-weight:700;">选择要导出为单题精讲微课的真题：</label><br>' +
+        '<select id="expOneQ" class="btn" style="margin-top:8px;max-width:100%;">' +
+        QUESTIONS.map(q => '<option value="' + q.id + '"' + (q.id === state.exportSingleQId ? ' selected' : '') + '>' + q.id + ' · ' + q.title + '</option>').join('') +
+        '</select>';
+      body.querySelector('#expOneQ').addEventListener('change', function() { state.exportSingleQId = this.value; });
+    } else {
+      body.innerHTML = '<label style="font-weight:700;">选择要整套导出的专题模块：</label><br>' +
+        '<select id="expTopic" class="btn" style="margin-top:8px;min-width:300px;">' +
+        ENGINES.map(e => '<option value="' + e.id + '"' + (e.id === state.exportTopicCat ? ' selected' : '') + '>' + e.name + '（含配套真题全集）</option>').join('') +
+        '</select>';
+      body.querySelector('#expTopic').addEventListener('change', function() { state.exportTopicCat = this.value; });
+    }
+  }
+
+  document.getElementById('btnRunExport').addEventListener('click', () => {
+    let pickedQs = [];
+    let title = '北师大版（六安）离线互动学案';
+    if (state.exportMode === 'single_sim') {
+      const eng = ENGINES.find(e => e.id === state.exportSimId) || ENGINES[0];
+      title = eng.name + '_离线仿真教具';
+      pickedQs = QUESTIONS.filter(q => q.cat === eng.id).slice(0, 1);
+    } else if (state.exportMode === 'sim_multi_q') {
+      pickedQs = state.exportSelectedQs.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+      title = '自定义仿真与精选真题学案_' + pickedQs.length + '题';
+    } else if (state.exportMode === 'single_q') {
+      const q = QUESTIONS.find(x => x.id === state.exportSingleQId) || QUESTIONS[0];
+      pickedQs = [q];
+      title = q.id + '_单题精讲学案';
+    } else {
+      const eng = ENGINES.find(e => e.id === state.exportTopicCat) || ENGINES[0];
+      pickedQs = QUESTIONS.filter(q => q.cat === eng.id);
+      title = eng.name + '_专题微课整合包';
+    }
+
+    const htmlContent = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>' + title + '</title>' +
+      '<style>body{font-family:"Microsoft YaHei",sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#f8fafc;color:#1e293b;line-height:1.65;}' +
+      '.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:16px;}' +
+      '.badge{background:#ccfbf1;color:#115e59;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;}</style></head><body>' +
+      '<h1>🌲 ' + title + '</h1><p>源自：皖西数境 · 北师大版（安徽六安）小学数学应用题仿真平台（离线导出版）</p>' +
+      pickedQs.map(q => '<div class="card"><span class="badge">' + q.id + ' · ' + q.diff + '</span> <strong>' + q.title + '</strong>' +
+        '<p style="font-size:1.05rem;font-weight:600;margin:10px 0;">' + q.stem + '</p>' +
+        '<p>题源：<a href="' + q.sourceUrl + '" target="_blank">' + q.sourceTitle + '</a></p>' +
+        '<div style="margin:10px 0;"><input type="text" placeholder="输入得数自测" style="padding:6px 10px;border:1px solid #94a3b8;border-radius:6px;width:130px;" id="in_' + q.id + '"> ' +
+        '<span style="font-size:13px;color:#475569;">(' + q.unitText + ')</span> ' +
+        '<button type="button" onclick="var v=parseFloat(document.getElementById(\'in_' + q.id + '\').value);var el=document.getElementById(\'fb_' + q.id + '\');if(!isNaN(v)&&Math.abs(v-' + q.answer + ')<=0.08){el.style.color=\'#15803d\';el.textContent=\'🎉 正确！\';}else{el.style.color=\'#dc2626\';el.textContent=\'🤔 再想想，点下方锦囊看看！\';}" style="padding:6px 12px;background:#0f766e;color:#fff;border:none;border-radius:6px;cursor:pointer;">✔ 提交验算</button> ' +
+        '<span id="fb_' + q.id + '" style="font-weight:700;margin-left:6px;"></span></div>' +
+        '<details style="margin-top:6px;"><summary style="cursor:pointer;color:#d97706;font-weight:700;">💡 点击查看三级思维锦囊</summary>' +
+        q.hints.map((h,i) => '<p style="margin:4px 0;"><strong>锦囊' + (i+1) + '：</strong>' + h + '</p>').join('') + '</details>' +
+        '<details style="margin-top:6px;"><summary style="cursor:pointer;color:#0f766e;font-weight:700;">📖 点击展开双轨解答与易错警示</summary>' +
+        '<p><strong>标准答案：</strong>' + q.answer + ' ' + q.unitText + '</p>' +
+        '<p><strong>算术画图法：</strong>' + q.solArith + '</p>' +
+        '<p><strong>方程/比例法：</strong>' + q.solEq + '</p>' +
+        '<p style="color:#dc2626;"><strong>⚠️ 易错警示：</strong>' + q.pitfall + '</p></details></div>').join('') +
+      '</body></html>';
+
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = title.replace(/[^\w\u4e00-\u9fa5]/g, '_') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    playTone('ok');
+    document.getElementById('exportStatusText').textContent = '✅ 已成功导出：' + a.download;
+    showToast('离线 HTML 教学包已生成下载！');
+  });
+
+  // ==================== INIT ====================
+  window.addEventListener('load', () => {
+    updateHeaderStats();
+    renderEngineList();
+    renderSimHeaderAndControls();
+    renderCurriculum();
+    renderQuestionBank();
+    renderDrill();
+    renderExporter();
+    rafId = requestAnimationFrame(tick);
+  });
+})();
+</script>
+</body>
+</html>
